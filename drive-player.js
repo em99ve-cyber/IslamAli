@@ -7,6 +7,8 @@ window.mountInlineDrivePlayer = function (project, container, externalLink) {
     container.classList.add('drive-inline');
     const shell = document.createElement('div');
     shell.className = 'drive-player';
+    const viewport = document.createElement('div');
+    viewport.className = 'drive-viewport';
     const frame = document.createElement('iframe');
     frame.src = `https://drive.google.com/file/d/${encodeURIComponent(match[1])}/preview`;
     frame.title = `${project.title} — video player`;
@@ -24,7 +26,8 @@ window.mountInlineDrivePlayer = function (project, container, externalLink) {
     expand.type = 'button'; expand.textContent = 'Larger view';
     expand.setAttribute('aria-expanded', 'false');
     toolbar.append(status, retry, expand);
-    shell.append(frame, toolbar);
+    viewport.append(frame);
+    shell.append(viewport, toolbar);
     container.replaceChildren(shell);
     const modal = document.getElementById('projectModal');
     const mediaSide = container.closest('.modal-media-side');
@@ -40,10 +43,21 @@ window.mountInlineDrivePlayer = function (project, container, externalLink) {
         const preferred = project.aspect === 'portrait' ? 720 : Math.max(240, container.clientWidth * 9 / 16 + 64);
         const height = `${Math.floor(Math.min(preferred, available))}px`;
         if (shell.style.getPropertyValue('--drive-frame-height') !== height) shell.style.setProperty('--drive-frame-height', height);
+        // Give Drive room to lay out its controls, then scale the ENTIRE frame.
+        // Changing only its outer height cannot fix controls overflowing inside Drive.
+        const width = viewport.clientWidth;
+        const renderedHeight = viewport.clientHeight;
+        if (!width || !renderedHeight) return;
+        const canvasWidth = Math.max(800, width);
+        const scale = width / canvasWidth;
+        frame.style.setProperty('--drive-canvas-width', `${canvasWidth}px`);
+        frame.style.setProperty('--drive-canvas-height', `${renderedHeight / scale}px`);
+        frame.style.setProperty('--drive-canvas-scale', String(scale));
     }
     const resizeObserver = new ResizeObserver(fitPlayer);
     resizeObserver.observe(container);
     resizeObserver.observe(toolbar);
+    resizeObserver.observe(viewport);
     window.addEventListener('resize', fitPlayer);
     window.visualViewport?.addEventListener('resize', fitPlayer);
     fitPlayer();
