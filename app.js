@@ -1025,6 +1025,9 @@ function initPortfolio() {
     let hasDragged = false;
     let startX = 0;
     let currentX = 0;
+    let startY = 0;
+    let activePointerId = null;
+    let dragAxis = null;
     let isDragging = false;
     let dragStartScrollPos = 0;
     let autoScrollResumeTimeout = null;
@@ -1159,7 +1162,10 @@ function initPortfolio() {
 
         finalCards.forEach((project, idx) => {
             const card = document.createElement("article");
-            card.className = "project-card glass tilt interactive-el";
+            card.className = "project-card glass interactive-el";
+            card.tabIndex = 0;
+            card.setAttribute("role", "button");
+            card.setAttribute("aria-label", `Open project: ${project.title}`);
             card.dataset.id = project.id;
             
             // Render top 3 tools as tag pills
@@ -1222,12 +1228,18 @@ function initPortfolio() {
             
             // Open modal on click
             card.addEventListener("click", (e) => {
-                if (hasDragged) {
+                if (hasDragged && e.detail !== 0) {
                     return;
                 }
                 openModal(project.id);
             });
 
+            card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openModal(project.id);
+                }
+            });
             track.appendChild(card);
         });
 
@@ -1260,8 +1272,7 @@ function initPortfolio() {
 
         const cards = track.querySelectorAll(".project-card");
         cards.forEach(card => {
-            const rect = card.getBoundingClientRect();
-            const cardCenter = rect.left + rect.width / 2;
+            const cardCenter = gridRect.left + track.offsetLeft + card.offsetLeft + card.offsetWidth / 2 - scrollPos;
             const normDist = (cardCenter - centerX) / halfWidth;
 
             // Clamp normDist for smooth bounds
@@ -1306,8 +1317,8 @@ function initPortfolio() {
             track.style.transform = `translate3d(${-scrollPos}px, 0, 0)`;
         }
         
-        // Update 3D Semi-Circle Arc Curve positions on every animation frame
-        updateCurvedArc3D();
+        // Keep the hit target still while the visitor is pointing at a project.
+        if (!isHovered && !window.carouselPaused) updateCurvedArc3D();
         
         requestAnimationFrame(smoothScroll);
     }
@@ -1315,127 +1326,60 @@ function initPortfolio() {
     // Start the marquee-style 3D Arc loop
     requestAnimationFrame(smoothScroll);
 
-    // Hover detection to pause scrolling
-    grid.addEventListener("mouseenter", () => { isHovered = true; });
-    grid.addEventListener("mouseleave", () => {
-        if (!isMouseDown && !isDragging) {
-            isHovered = false;
-        }
-    });
-
-    // Touch support for mobile devices (swipe carousel)
-    grid.addEventListener("touchstart", (e) => {
-        isHovered = true; // Pause auto scroll
+    // One pointer gesture for mouse, pen and touch. A tap never moves the card.
+    grid.addEventListener("pointerenter", () => { isHovered = true; });
+    grid.addEventListener("pointerleave", () => { if (!isDragging) isHovered = false; });
+    grid.addEventListener("focusin", () => { isHovered = true; });
+    grid.addEventListener("focusout", e => { if (!grid.contains(e.relatedTarget)) isHovered = false; });
+    grid.addEventListener("dragstart", e => e.preventDefault());
+    grid.addEventListener("pointerdown", e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        if (e.target.closest("a, button, select, textarea, input")) return;
+        activePointerId = e.pointerId;
         isDragging = true;
         hasDragged = false;
-        startX = e.touches[0].clientX;
-        dragStartScrollPos = scrollPos;
-        track.style.transition = "none";
-        
-        if (autoScrollResumeTimeout) {
-            clearTimeout(autoScrollResumeTimeout);
-        }
-    }, { passive: true });
-
-    grid.addEventListener("touchmove", (e) => {
-        if (!isDragging) return;
-        currentX = e.touches[0].clientX;
-        const diffX = currentX - startX;
-        
-        if (Math.abs(diffX) > 8) {
-            hasDragged = true;
-        }
-        
-        // Calculate new scroll position
-        let newScrollPos = dragStartScrollPos - diffX;
-        
-        // Handle wrap around for loopWidth
-        if (loopWidth > 0) {
-            if (newScrollPos < 0) {
-                newScrollPos += loopWidth;
-            } else if (newScrollPos >= loopWidth) {
-                newScrollPos -= loopWidth;
-            }
-        }
-        
-        scrollPos = newScrollPos;
-        track.style.transform = `translate3d(${-scrollPos}px, 0, 0)`;
-        updateCurvedArc3D();
-    }, { passive: true });
-
-    grid.addEventListener("touchend", () => {
-        isDragging = false;
-        // Resume auto-scroll after 2.5 seconds of inactivity
-        autoScrollResumeTimeout = setTimeout(() => {
-            isHovered = false;
-        }, 2500);
-    });
-
-    // Prevent browser native drag-and-drop on carousel elements
-    grid.addEventListener("dragstart", (e) => {
-        e.preventDefault();
-    });
-
-    // Mouse drag support for desktop devices
-    let isMouseDown = false;
-    grid.addEventListener("mousedown", (e) => {
-        // Only drag with left mouse click and not on interactive buttons/links
-        if (e.button !== 0 || e.target.closest("a, button, select, textarea, input")) return;
-        
-        // Clear any text selection
-        if (window.getSelection) {
-            window.getSelection().removeAllRanges();
-        }
-
+        dragAxis = null;
         isHovered = true;
-        isMouseDown = true;
-        hasDragged = false;
         startX = e.clientX;
+        startY = e.clientY;
         dragStartScrollPos = scrollPos;
-        track.style.transition = "none";
-        grid.style.cursor = "grabbing";
-        
-        if (autoScrollResumeTimeout) {
-            clearTimeout(autoScrollResumeTimeout);
-        }
+        clearTimeout(autoScrollResumeTimeout);
     });
-
-    window.addEventListener("mousemove", (e) => {
-        if (!isMouseDown) return;
-        currentX = e.clientX;
-        const diffX = currentX - startX;
-        
-        if (Math.abs(diffX) > 5) {
+    window.addEventListener("pointermove", e => {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!dragAxis) {
+            if (Math.hypot(dx, dy) < 10) return;
             hasDragged = true;
-            // Deselect any accidentally selected text during drag
-            if (window.getSelection) {
-                window.getSelection().removeAllRanges();
+            dragAxis = Math.abs(dx) > Math.abs(dy) ? "horizontal" : "vertical";
+            if (dragAxis === "horizontal") {
+                grid.setPointerCapture(e.pointerId);
+                grid.style.cursor = "grabbing";
+                track.style.transition = "none";
             }
         }
-        
-        let newScrollPos = dragStartScrollPos - diffX;
-        
-        if (loopWidth > 0) {
-            if (newScrollPos < 0) {
-                newScrollPos += loopWidth;
-            } else if (newScrollPos >= loopWidth) {
-                newScrollPos -= loopWidth;
-            }
-        }
-        scrollPos = newScrollPos;
+        if (dragAxis !== "horizontal") return;
+        let next = dragStartScrollPos - dx;
+        if (loopWidth > 0) next = ((next % loopWidth) + loopWidth) % loopWidth;
+        scrollPos = next;
         track.style.transform = `translate3d(${-scrollPos}px, 0, 0)`;
         updateCurvedArc3D();
     });
-
-    window.addEventListener("mouseup", () => {
-        if (isMouseDown) {
-            isMouseDown = false;
-            grid.style.cursor = "";
-            autoScrollResumeTimeout = setTimeout(() => {
-                isHovered = false;
-            }, 2500);
-        }
-    });
+    function finishCardGesture(e) {
+        if (e.pointerId !== activePointerId) return;
+        if (e.type === "pointercancel") hasDragged = true;
+        if (grid.hasPointerCapture(e.pointerId)) grid.releasePointerCapture(e.pointerId);
+        activePointerId = null;
+        isDragging = false;
+        grid.style.cursor = "";
+        clearTimeout(autoScrollResumeTimeout);
+        autoScrollResumeTimeout = setTimeout(() => {
+            if (!grid.matches(":hover") && !grid.contains(document.activeElement)) isHovered = false;
+        }, 2500);
+    }
+    window.addEventListener("pointerup", finishCardGesture);
+    window.addEventListener("pointercancel", finishCardGesture);
 
     if (prevBtn && nextBtn) {
         prevBtn.addEventListener("mouseenter", () => { isHovered = true; });
@@ -1499,6 +1443,8 @@ function initPortfolio() {
     const backdrop = document.querySelector(".modal-backdrop");
     
     function loadProjectMedia(project, mediaContainer, externalLink, projectId) {
+        window.disposeInlineDrivePlayer?.();
+        externalLink.parentElement.hidden = false;
         // Clear previous content
         mediaContainer.innerHTML = "";
         externalLink.href = project.mediaUrl;
@@ -1511,6 +1457,8 @@ function initPortfolio() {
             mediaContainer.classList.add("aspect-landscape");
             mediaContainer.classList.remove("aspect-portrait");
         }
+
+        if (window.mountInlineDrivePlayer(project, mediaContainer, externalLink)) return;
 
         if (project.mediaType === "video") {
             const url = project.mediaUrl;
@@ -1702,6 +1650,7 @@ function initPortfolio() {
         const mediaContainer = document.getElementById("modalMediaContainer");
         const externalLink = document.getElementById("modalExternalLink");
 
+        window.disposeInlineDrivePlayer?.();
         // Clear previous video player iframe cleanly
         if (mediaContainer) {
             const iframes = mediaContainer.querySelectorAll("iframe");
@@ -1720,6 +1669,8 @@ function initPortfolio() {
 
         // Update related videos tray
         renderModalRelatedTrack(projectId);
+        const modalCard = modal.querySelector('.modal-card');
+        if (modalCard) modalCard.scrollTop = 0;
     }
 
     function navigateModal(direction) {
@@ -1749,12 +1700,14 @@ function initPortfolio() {
 
         // Show Modal
         modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
         document.body.classList.add("modal-open");
     }
 
     function closeModal() {
         if (!modal) return;
         
+        window.disposeInlineDrivePlayer?.();
         // Thoroughly stop any playing video & iframe to prevent background audio bugs on all browsers
         const mediaContainer = document.getElementById("modalMediaContainer");
         if (mediaContainer) {
@@ -1791,7 +1744,8 @@ function initPortfolio() {
             mediaContainer.innerHTML = "";
         }
 
-        modal.classList.remove("active");
+        modal.classList.remove("active", "drive-expanded");
+        modal.setAttribute("aria-hidden", "true");
         document.body.classList.remove("modal-open");
         window.carouselPaused = false;
         currentModalProjectId = null;
@@ -2646,3 +2600,5 @@ function initScrollReveal() {
         });
     }
 }
+
+
