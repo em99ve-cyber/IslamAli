@@ -483,2122 +483,3940 @@ const projectsData = [
     }
 ];
 
-// --- 2. Interactive Page Initialization ---
-document.addEventListener("DOMContentLoaded", () => {
-    initLoader();
-    initTheme();
-    initNavbarScroll();
-    initCursor();
-    initAmbientGlow();
-    initBuxelParticles();
-    initTiltEffect();
-    initPortfolio();
-    initRequestTool();
-    initPortraitSlider();
-    initScrollReveal();
-});
+/* ==========================================================================
+   V4 PORTFOLIO CONTROLLER — ISLAM ALI VISUAL IDENTITY & MOTION EDITION
+   1. Two-font / single-Ember-accent calibrated system
+   2. "The Invisible Editors" choreographed multi-cursor + kinetic slate intro
+   3. "The Match Cut" interactive geometric association workbench
+   4. Live Pacing Splicer, Native 9:16 Stage, 34-Work Archive & Screening Modal
+   ========================================================================== */
 
-// --- 3. Intro Loader with Smooth Page Sync ---
-function initLoader() {
-    const loader = document.getElementById("introLoader");
-    const progressText = document.getElementById("loadingProgress");
-    
-    if (!loader) return;
+const escapeHtml = (value) => {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
 
-    let progress = 0;
-    let pageLoaded = false;
+const byId = (id) => projectsData.find((p) => p.id === id);
 
-    if (document.readyState === "complete") {
-        pageLoaded = true;
-    } else {
-        window.addEventListener("load", () => {
-            pageLoaded = true;
+const getProjectDiscipline = (project) => {
+    if (project.id <= 7) return 'Narrative Film';
+    if (project.id >= 8 && project.id <= 10) return 'Commercial Spot';
+    if (project.id >= 11 && project.id <= 28) return 'Bilingual Subtitling';
+    return '9:16 Live & Social';
+};
+
+const getAspectRatio = (project) => {
+    if (!project) return '16:9';
+    return project.aspect === 'portrait' ? '9:16' : '16:9';
+};
+
+const getCategoryText = (project) => {
+    if (!project || !project.category) return '';
+    return Array.isArray(project.category) ? project.category.join(' / ') : String(project.category);
+};
+
+const getToolsText = (project) => {
+    if (!project || !project.tools) return 'Adobe Premiere Pro';
+    return Array.isArray(project.tools) ? project.tools.join(', ') : String(project.tools);
+};
+
+const getDisplayTitle = (project) => (project && project.title ? project.title : 'Untitled Work');
+
+const getProjectShortName = (project) => {
+    const title = getDisplayTitle(project);
+    return title
+        .replace(/\s+Short\s+Film$/i, '')
+        .replace(/\s+Commercial$/i, '')
+        .trim();
+};
+
+const matchesArchiveFilter = (project, filter) => {
+    if (filter === 'all') return true;
+    const cat = getCategoryText(project).toLowerCase();
+    const role = String(project.role || '').toLowerCase();
+    const tools = getToolsText(project).toLowerCase();
+    const title = String(project.title || '').toLowerCase();
+
+    if (filter === 'films') {
+        return project.id <= 7;
+    }
+    if (filter === 'commercial') {
+        return (project.id >= 8 && project.id <= 10) || cat.includes('commercial');
+    }
+    if (filter === 'events') {
+        return title.includes('teleperformance') || title.includes('out of z box');
+    }
+    if (filter === 'social') {
+        return project.aspect === 'portrait' || cat.includes('social') || project.id >= 11;
+    }
+    if (filter === 'color') {
+        return cat.includes('color') || role.includes('color');
+    }
+    if (filter === 'translation') {
+        return cat.includes('translation') || role.includes('subtitler') || role.includes('translator') || tools.includes('subtitle edit');
+    }
+    return true;
+};
+
+/* ==========================================================================
+   1. V12 NON-BLOCKING TWO-CURSOR EDITOR ENTRY ASSEMBLY
+   ========================================================================== */
+function initEditorEntryAssembly() {
+    const root = document.documentElement;
+    const heroSection = document.getElementById('cold-open');
+    const headlineEl = document.getElementById('heroHeadline');
+    const railEl = document.getElementById('pageTimelineRail');
+    const viewportEl = document.getElementById('timelineNleViewport');
+    const needleEl = document.getElementById('timelinePlayheadNeedle');
+    const clipSlots = railEl ? Array.from(railEl.querySelectorAll('.nle-clip-slot')) : [];
+
+    const state = {
+        active: false,
+        completed: false,
+        skipped: true,
+        cursorsRendered: 0
+    };
+    window.__editorEntryState = state;
+
+    const prefersLowMotion = () => {
+        const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        return reduced || Boolean(conn && conn.saveData);
+    };
+
+    const forceCompleteClean = () => {
+        root.classList.remove('hero-editor-assembly', 'is-stage-settled');
+        clipSlots.forEach((slot) => {
+            slot.classList.remove('is-assembly-pending', 'is-cut-seam-lit');
+            slot.classList.add('is-assembly-landed');
+        });
+        if (headlineEl) {
+            const lead = headlineEl.querySelector('.lead-line');
+            const em = headlineEl.querySelector('em');
+            if (lead && lead.querySelector('.ty-char')) lead.textContent = 'The Cut Is';
+            if (em && em.querySelector('.ty-char')) em.textContent = 'The Story.';
+            const caret = headlineEl.querySelector('.hero-type-caret');
+            if (caret) caret.remove();
+        }
+        const stage = document.getElementById('editorEntryStage');
+        if (stage) stage.remove();
+    };
+
+    if (!root.classList.contains('hero-editor-assembly') || prefersLowMotion() || !heroSection || !headlineEl) {
+        forceCompleteClean();
+        return;
+    }
+
+    try {
+        window.sessionStorage.setItem('islamAliIntroSeen', '1');
+    } catch (_) {}
+
+    const wrapGlyphs = (el) => {
+        if (!el) return [];
+        const txt = el.textContent || '';
+        el.textContent = '';
+        const spans = [];
+        for (let i = 0; i < txt.length; i += 1) {
+            const s = document.createElement('span');
+            s.className = 'ty-char';
+            s.textContent = txt[i];
+            el.appendChild(s);
+            spans.push(s);
+        }
+        return spans;
+    };
+
+    const leadEl = headlineEl.querySelector('.lead-line');
+    const emEl = headlineEl.querySelector('em');
+    const typedChars = [...wrapGlyphs(leadEl), ...wrapGlyphs(emEl)];
+    const caretEl = document.createElement('span');
+    caretEl.className = 'hero-type-caret';
+    caretEl.setAttribute('aria-hidden', 'true');
+    if (emEl) emEl.appendChild(caretEl);
+    else headlineEl.appendChild(caretEl);
+
+    clipSlots.forEach((slot) => slot.classList.add('is-assembly-pending'));
+
+    const isMobile = window.innerWidth <= 767;
+    const cursorSvg = '<svg class="editor-cursor-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 2.5L19.5 11.2L12.8 13.4L10.3 20.5L4.5 2.5Z" fill="#f3f0ea" stroke="#070709" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+    const stage = document.createElement('div');
+    stage.className = 'editor-entry-cursors';
+    stage.id = 'editorEntryStage';
+    stage.setAttribute('aria-hidden', 'true');
+    stage.innerHTML = `
+        <div class="editor-cursor-pointer" id="entryCursorA">
+            ${cursorSvg}
+            <span class="editor-cursor-tag">${isMobile ? 'DECK' : 'DECK · CUT'}</span>
+        </div>
+        <div class="editor-cursor-pointer" id="entryCursorB">
+            ${cursorSvg}
+            <span class="editor-cursor-tag">${isMobile ? 'CUT' : 'TITLE · IN'}</span>
+        </div>
+        <span class="editor-cursor-ring" id="entryRingA"></span>
+        <span class="editor-cursor-ring" id="entryRingB"></span>
+    `;
+    document.body.appendChild(stage);
+
+    const cursorA = document.getElementById('entryCursorA');
+    const cursorB = document.getElementById('entryCursorB');
+    const ringA = document.getElementById('entryRingA');
+    const ringB = document.getElementById('entryRingB');
+
+    state.active = true;
+    state.skipped = false;
+    state.cursorsRendered = 2;
+
+    const totalMs = isMobile ? 1320 : 1780;
+    const startTime = performance.now();
+    let rafId = null;
+    let ringATriggered = false;
+    let ringBTriggered = false;
+    let cleanedUp = false;
+
+    const pulseRing = (ringEl, x, y) => {
+        if (!ringEl) return;
+        ringEl.style.left = `${x.toFixed(1)}px`;
+        ringEl.style.top = `${y.toFixed(1)}px`;
+        ringEl.classList.remove('is-pulsing');
+        void ringEl.offsetWidth;
+        ringEl.classList.add('is-pulsing');
+    };
+
+    const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+    const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+    const finishAssembly = () => {
+        if (cleanedUp) return;
+        cleanedUp = true;
+        if (rafId) window.cancelAnimationFrame(rafId);
+        state.active = false;
+        state.completed = true;
+        forceCompleteClean();
+    };
+
+    const earlyInterrupt = () => {
+        if (cleanedUp) return;
+        if ((window.scrollY || window.pageYOffset || 0) > 120) {
+            finishAssembly();
+        }
+    };
+    window.addEventListener('scroll', earlyInterrupt, { passive: true, once: true });
+
+    const tick = (now) => {
+        if (cleanedUp) return;
+        const elapsed = Math.max(0, now - startTime);
+        const progress = Math.min(1, elapsed / totalMs);
+
+        // Measure dynamic targets accurately so slim strip layout changes never misalign pointers
+        const viewportRect = viewportEl ? viewportEl.getBoundingClientRect() : (railEl ? railEl.getBoundingClientRect() : null);
+        const headRect = headlineEl.getBoundingClientRect();
+
+        // Cursor A: sweeps slim strip frames left-to-right (0..48%), clicks frame 01 to lock playhead (48..62%)
+        if (cursorA && viewportRect && viewportRect.width > 40) {
+            const firstSlot = clipSlots[0] ? clipSlots[0].getBoundingClientRect() : viewportRect;
+            const lastSlot = clipSlots[clipSlots.length - 1]
+                ? clipSlots[clipSlots.length - 1].getBoundingClientRect()
+                : viewportRect;
+            const hitPad = viewportEl ? (parseFloat(window.getComputedStyle(viewportEl).getPropertyValue('--clip-hit-pad') || '0') || 0) : 0;
+            const visualClipH = Math.max(22, firstSlot.height - hitPad);
+
+            const sweepEnd = isMobile ? 0.44 : 0.48;
+            const snapEnd = isMobile ? 0.58 : 0.62;
+            const aStartX = Math.max(10, Math.max(viewportRect.left + 10, firstSlot.left + 10));
+            const aEndX = isMobile
+                ? Math.min(window.innerWidth - 58, Math.max(aStartX + 36, viewportRect.right - 48))
+                : Math.min(window.innerWidth - 88, lastSlot.right - 18);
+            const aY = Math.max(10, firstSlot.top + visualClipH * 0.5);
+
+            let ax = aStartX;
+            let ay = aY;
+            let aOpacity = 1;
+
+            if (progress < sweepEnd) {
+                const u = easeOut(progress / sweepEnd);
+                ax = lerp(aStartX, aEndX, u);
+                const revealCount = Math.ceil(u * clipSlots.length);
+                clipSlots.forEach((slot, i) => {
+                    if (i < revealCount && slot.classList.contains('is-assembly-pending')) {
+                        slot.classList.remove('is-assembly-pending');
+                        slot.classList.add('is-assembly-landed', 'is-cut-seam-lit');
+                        setTimeout(() => slot.classList.remove('is-cut-seam-lit'), 180);
+                    }
+                });
+            } else if (progress < snapEnd) {
+                clipSlots.forEach((slot) => {
+                    if (slot.classList.contains('is-assembly-pending')) {
+                        slot.classList.remove('is-assembly-pending');
+                        slot.classList.add('is-assembly-landed', 'is-cut-seam-lit');
+                        setTimeout(() => slot.classList.remove('is-cut-seam-lit'), 180);
+                    }
+                });
+                const u = easeOut((progress - sweepEnd) / (snapEnd - sweepEnd));
+                ax = lerp(aEndX, aStartX + 8, u);
+                if (!ringATriggered && u > 0.82) {
+                    ringATriggered = true;
+                    pulseRing(ringA, ax, ay);
+                    const homeClip = clipSlots[0] ? clipSlots[0].querySelector('.timeline-clip') : null;
+                    if (homeClip) {
+                        homeClip.classList.add('is-cut-triggered');
+                        setTimeout(() => homeClip.classList.remove('is-cut-triggered'), 380);
+                    }
+                    if (needleEl) {
+                        needleEl.classList.add('is-snapped');
+                        setTimeout(() => { if (needleEl) needleEl.classList.remove('is-snapped'); }, 180);
+                    }
+                }
+            } else {
+                const fadeU = (progress - snapEnd) / 0.14;
+                ax = aStartX + 8;
+                aOpacity = Math.max(0, 1 - fadeU);
+            }
+
+            cursorA.style.opacity = aOpacity.toFixed(3);
+            cursorA.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
+        }
+
+        // Cursor B: glides onto headline (8..24%), clicks, tracks typing characters (24..84%), fades cleanly
+        if (cursorB && headRect.height > 10) {
+            const glideStart = 0.08;
+            const typeStart = 0.24;
+            const typeEnd = 0.84;
+            const firstCharRect = (typedChars[0] || headlineEl).getBoundingClientRect();
+            const initX = Math.min(window.innerWidth - 70, headRect.left + headRect.width * 0.52);
+            const initY = Math.max(headRect.bottom + 26, window.innerHeight * 0.72);
+            const entryTargetX = Math.max(8, firstCharRect.left - 2);
+            const entryTargetY = firstCharRect.height > 0 ? firstCharRect.top + firstCharRect.height * 0.62 : headRect.top + 18;
+            const typeCount = Math.floor(Math.max(0, Math.min(1, (progress - typeStart) / (typeEnd - typeStart))) * typedChars.length);
+
+            let bx = initX;
+            let by = initY;
+            let bOpacity = progress >= glideStart ? 1 : 0;
+
+            if (progress >= glideStart && progress < typeStart) {
+                const u = easeOut((progress - glideStart) / (typeStart - glideStart));
+                bx = lerp(initX, entryTargetX, u);
+                by = lerp(initY, entryTargetY, u);
+                if (!ringBTriggered && u > 0.86) {
+                    ringBTriggered = true;
+                    pulseRing(ringB, bx, by);
+                    if (caretEl && typedChars[0] && typedChars[0].parentElement) {
+                        typedChars[0].parentElement.insertBefore(caretEl, typedChars[0]);
+                    }
+                }
+            } else if (progress >= typeStart && progress <= typeEnd) {
+                for (let c = 0; c < typeCount; c += 1) {
+                    if (typedChars[c]) typedChars[c].classList.add('is-typed');
+                }
+                const targetSpan = typedChars[Math.max(0, typeCount - 1)] || caretEl;
+                const charRect = targetSpan.getBoundingClientRect();
+                if (charRect.width >= 0 && charRect.height > 0) {
+                    bx = Math.min(window.innerWidth - 52, charRect.right + 5);
+                    by = charRect.top + charRect.height * 0.65;
+                }
+                if (typeCount >= 1 && caretEl && caretEl.parentElement) {
+                    const lastTyped = typedChars[Math.max(0, typeCount - 1)];
+                    if (lastTyped && lastTyped.nextSibling !== caretEl) {
+                        lastTyped.parentElement.insertBefore(caretEl, lastTyped.nextSibling);
+                    }
+                }
+            } else if (progress > typeEnd) {
+                typedChars.forEach((span) => span.classList.add('is-typed'));
+                const lastRect = (typedChars[typedChars.length - 1] || headlineEl).getBoundingClientRect();
+                bx = Math.min(window.innerWidth - 52, lastRect.right + 12);
+                by = lastRect.top + lastRect.height * 0.65;
+                bOpacity = Math.max(0, 1 - (progress - typeEnd) / 0.14);
+            }
+
+            cursorB.style.opacity = bOpacity.toFixed(3);
+            cursorB.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
+        }
+
+        if (progress > 0.52 && !root.classList.contains('is-stage-settled')) {
+            root.classList.add('is-stage-settled');
+        }
+
+        if (progress < 1) {
+            rafId = window.requestAnimationFrame(tick);
+        } else {
+            finishAssembly();
+        }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+}
+
+/* ==========================================================================
+   2. OPT-IN CUT SOUND ENGINE, NAVIGATION BAR & TWO-TIER NLE TIMELINE
+   ========================================================================== */
+function initCutSoundEngine() {
+    const STORAGE_KEY = 'islamAliCutSound';
+    const CUT_WAV_URL = 'assets/audio/cut-transition.wav';
+    const TOGGLE_WAV_URL = 'assets/audio/sound-toggle.wav';
+    const COOLDOWN_MS = 260;
+
+    const navBtn = document.getElementById('navSoundToggleBtn');
+    const navLabel = document.getElementById('navSoundLabel');
+    const drawerBtn = document.getElementById('drawerSoundToggleBtn');
+    const drawerLabel = document.getElementById('drawerSoundLabel');
+
+    let enabled = false;
+    try {
+        enabled = window.localStorage.getItem(STORAGE_KEY) === 'on';
+    } catch (_) {
+        enabled = false;
+    }
+
+    let audioCtx = null;
+    let buffersLoaded = false;
+    let buffersLoading = null;
+    let cutBuffer = null;
+    let toggleBuffer = null;
+    let activeSource = null;
+    let fallbackAudio = null;
+    let lastPlayMs = 0;
+
+    const metrics = {
+        enabled: false,
+        playCount: 0,
+        toggleCount: 0,
+        suppressedCount: 0,
+        lastReason: '',
+        lastPlayedAt: 0
+    };
+    window.__cutSoundState = metrics;
+
+    const syncButtons = () => {
+        metrics.enabled = enabled;
+        [navBtn, drawerBtn].forEach((btn) => {
+            if (btn) btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        });
+        if (navLabel) navLabel.textContent = enabled ? 'Sound On' : 'Sound Off';
+        if (drawerLabel) drawerLabel.textContent = enabled ? 'Cut Sound: On' : 'Cut Sound: Off';
+    };
+
+    const getShowreelSuppressed = () => {
+        const modal = document.getElementById('showreelModal');
+        const video = document.getElementById('masterShowreelVideo');
+        if (modal && modal.getAttribute('aria-hidden') === 'false') return true;
+        if (video && !video.paused && !video.ended) return true;
+        return false;
+    };
+
+    const stopAllCutAudio = () => {
+        if (activeSource) {
+            try { activeSource.stop(0); } catch (_) {}
+            try { activeSource.disconnect(); } catch (_) {}
+            activeSource = null;
+        }
+        if (fallbackAudio) {
+            try {
+                fallbackAudio.pause();
+                fallbackAudio.currentTime = 0;
+            } catch (_) {}
+        }
+    };
+
+    const ensureAudioReady = () => {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return Promise.resolve(false);
+        if (!audioCtx) {
+            try {
+                audioCtx = new Ctx();
+            } catch (_) {
+                return Promise.resolve(false);
+            }
+        }
+        if (audioCtx.state === 'suspended') {
+            try { audioCtx.resume().catch(() => {}); } catch (_) {}
+        }
+        if (buffersLoaded) return Promise.resolve(true);
+        if (buffersLoading) return buffersLoading;
+
+        const decodeUrl = (url) =>
+            fetch(url, { cache: 'force-cache' })
+                .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error('HTTP ' + res.status))))
+                .then((arr) => audioCtx.decodeAudioData(arr))
+                .catch(() => null);
+
+        buffersLoading = Promise.all([decodeUrl(CUT_WAV_URL), decodeUrl(TOGGLE_WAV_URL)]).then(([cBuf, tBuf]) => {
+            cutBuffer = cBuf;
+            toggleBuffer = tBuf;
+            buffersLoaded = Boolean(cBuf || tBuf);
+            buffersLoading = null;
+            return buffersLoaded;
+        });
+        return buffersLoading;
+    };
+
+    const playWav = (kind, reason = 'chapter') => {
+        if (!enabled) {
+            metrics.suppressedCount += 1;
+            metrics.lastReason = `${reason}:disabled`;
+            return false;
+        }
+        if (kind === 'cut' && getShowreelSuppressed()) {
+            metrics.suppressedCount += 1;
+            metrics.lastReason = `${reason}:showreel`;
+            return false;
+        }
+        const now = performance.now();
+        if (kind === 'cut' && now - lastPlayMs < COOLDOWN_MS) {
+            metrics.suppressedCount += 1;
+            metrics.lastReason = `${reason}:cooldown`;
+            return false;
+        }
+
+        stopAllCutAudio();
+        if (kind === 'cut') {
+            lastPlayMs = now;
+            metrics.playCount += 1;
+        } else {
+            metrics.toggleCount += 1;
+        }
+        metrics.lastReason = `${kind}:${reason}`;
+        metrics.lastPlayedAt = Math.round(now);
+
+        const targetUrl = kind === 'toggle' ? TOGGLE_WAV_URL : CUT_WAV_URL;
+        const targetGain = kind === 'toggle' ? 0.16 : 0.22;
+
+        const playFallback = () => {
+            try {
+                if (!fallbackAudio) fallbackAudio = new Audio();
+                fallbackAudio.src = targetUrl;
+                fallbackAudio.volume = targetGain;
+                fallbackAudio.currentTime = 0;
+                const p = fallbackAudio.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch (_) {}
+        };
+
+        if (audioCtx && (kind === 'toggle' ? toggleBuffer : cutBuffer)) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const buf = kind === 'toggle' ? toggleBuffer : cutBuffer;
+                const src = audioCtx.createBufferSource();
+                const gain = audioCtx.createGain();
+                gain.gain.value = targetGain;
+                src.buffer = buf;
+                src.connect(gain);
+                gain.connect(audioCtx.destination);
+                src.onended = () => {
+                    if (activeSource === src) activeSource = null;
+                    try { src.disconnect(); gain.disconnect(); } catch (_) {}
+                };
+                activeSource = src;
+                src.start(0);
+                return true;
+            } catch (_) {
+                playFallback();
+                return true;
+            }
+        }
+
+        ensureAudioReady().then((ok) => {
+            if (ok && kind === 'cut' && !getShowreelSuppressed() && enabled && audioCtx && cutBuffer && !activeSource) {
+                try {
+                    const src = audioCtx.createBufferSource();
+                    const gain = audioCtx.createGain();
+                    gain.gain.value = targetGain;
+                    src.buffer = cutBuffer;
+                    src.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    src.onended = () => {
+                        if (activeSource === src) activeSource = null;
+                    };
+                    activeSource = src;
+                    src.start(0);
+                } catch (_) {
+                    playFallback();
+                }
+            }
+        });
+        playFallback();
+        return true;
+    };
+
+    const handleToggle = () => {
+        enabled = !enabled;
+        try {
+            window.localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
+        } catch (_) {}
+        syncButtons();
+        if (enabled) {
+            ensureAudioReady().then(() => {
+                if (enabled) playWav('toggle', 'enable');
+            });
+        } else {
+            stopAllCutAudio();
+        }
+    };
+
+    if (navBtn) navBtn.addEventListener('click', handleToggle);
+    if (drawerBtn) drawerBtn.addEventListener('click', handleToggle);
+
+    let flashTimer = null;
+    let landTimer = null;
+    let readoutTimer = null;
+
+    window.stopAllCutAudio = stopAllCutAudio;
+    window.playCutTransitionSound = (reason = 'chapter') => playWav('cut', reason);
+    window.triggerDeliberateCutFeedback = (sectionId, clipEl = null) => {
+        const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (typeof window.activateTimelineCutTarget === 'function') {
+            window.activateTimelineCutTarget(sectionId, { immediate: reduced });
+        }
+        if (!reduced) {
+            const targetClip = clipEl || document.querySelector(`.timeline-clip[data-section="${sectionId}"]`);
+            if (targetClip) {
+                targetClip.classList.remove('is-cut-triggered');
+                void targetClip.offsetWidth;
+                targetClip.classList.add('is-cut-triggered');
+                clearTimeout(flashTimer);
+                flashTimer = setTimeout(() => targetClip.classList.remove('is-cut-triggered'), 480);
+            }
+            const readoutEl = document.getElementById('nleSeqReadout');
+            if (readoutEl) {
+                readoutEl.classList.remove('is-readout-settled');
+                void readoutEl.offsetWidth;
+                readoutEl.classList.add('is-readout-settled');
+                clearTimeout(readoutTimer);
+                readoutTimer = setTimeout(() => readoutEl.classList.remove('is-readout-settled'), 280);
+            }
+            const targetSection = sectionId ? document.getElementById(sectionId) : null;
+            if (targetSection) {
+                targetSection.classList.remove('is-cut-landed');
+                void targetSection.offsetWidth;
+                targetSection.classList.add('is-cut-landed');
+                clearTimeout(landTimer);
+                landTimer = setTimeout(() => targetSection.classList.remove('is-cut-landed'), 660);
+            }
+        }
+        playWav('cut', sectionId || 'chapter');
+    };
+
+    syncButtons();
+}
+
+function initMobileNavDrawer() {
+    const navEl = document.getElementById('siteNav');
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    const drawer = document.getElementById('mobileNavDrawer');
+    const navShowreelBtn = document.getElementById('navShowreelBtn');
+    const drawerShowreelBtn = document.getElementById('drawerShowreelBtn');
+
+    if (navShowreelBtn) {
+        navShowreelBtn.addEventListener('click', () => {
+            if (typeof window.openMasterShowreelModal === 'function') {
+                window.openMasterShowreelModal(navShowreelBtn, 0);
+            }
         });
     }
 
-    const interval = setInterval(() => {
-        let step = 1;
-        if (progress < 45) {
-            step = Math.floor(Math.random() * 3) + 1;
-        } else if (progress < 85) {
-            step = Math.floor(Math.random() * 2) + 1;
-        } else if (progress < 96) {
-            step = pageLoaded ? 2 : (Math.random() < 0.35 ? 1 : 0);
-        } else {
-            step = pageLoaded ? 2 : 0;
+    if (!menuBtn || !drawer) return;
+
+    let drawerRaf = null;
+    const closeDrawer = () => {
+        if (drawerRaf) {
+            window.cancelAnimationFrame(drawerRaf);
+            drawerRaf = null;
         }
-        progress = Math.min(progress + step, 100);
-        
-        if (progressText) {
-            progressText.textContent = `${progress}%`;
+        drawer.classList.remove('is-drawer-entering');
+        drawer.hidden = true;
+        drawer.style.top = '';
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', 'Open navigation menu');
+        if (navEl) navEl.classList.remove('is-drawer-open');
+    };
+
+    menuBtn.addEventListener('click', () => {
+        const nextOpen = drawer.hidden;
+        if (!nextOpen) {
+            closeDrawer();
+            return;
         }
-        
-        if (progress === 100) {
-            clearInterval(interval);
-            setTimeout(() => {
-                loader.classList.add("fade-out");
-            }, 450);
+        const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const drawerLinks = drawer.querySelectorAll('.mobile-nav-link');
+        drawerLinks.forEach((link, idx) => {
+            link.style.transitionDelay = reduced ? '0ms' : `${idx * 22}ms`;
+        });
+        if (!reduced) drawer.classList.add('is-drawer-entering');
+        const hitPad = navEl ? (parseFloat(window.getComputedStyle(navEl).getPropertyValue('--clip-hit-pad') || '0') || 0) : 0;
+        drawer.style.top = navEl ? `${Math.max(48, Math.round(navEl.getBoundingClientRect().height - hitPad))}px` : '';
+        drawer.hidden = false;
+        menuBtn.setAttribute('aria-expanded', 'true');
+        menuBtn.setAttribute('aria-label', 'Close navigation menu');
+        if (navEl) navEl.classList.add('is-drawer-open');
+        if (!reduced) {
+            drawerRaf = window.requestAnimationFrame(() => {
+                drawerRaf = window.requestAnimationFrame(() => {
+                    drawer.classList.remove('is-drawer-entering');
+                    drawerRaf = null;
+                });
+            });
         }
-    }, 45);
-}
-
-// --- 4. Enforce Dark Theme ---
-function initTheme() {
-    document.documentElement.setAttribute("data-theme", "dark");
-}
-
-// --- 4.5 Navbar Scroll Opacity Control ---
-function initNavbarScroll() {
-    const navbar = document.getElementById("navbar");
-    if (!navbar) return;
-
-    window.addEventListener("scroll", () => {
-        if (window.scrollY > 50) {
-            navbar.classList.add("scrolled");
-        } else {
-            navbar.classList.remove("scrolled");
+        if (typeof window.playCutTransitionSound === 'function') {
+            window.playCutTransitionSound('drawer');
         }
-    }, { passive: true });
-
-    // Tap on navbar to temporarily restore full visibility on mobile
-    navbar.addEventListener("touchstart", () => {
-        navbar.classList.remove("scrolled");
-    }, { passive: true });
-}
-
-// --- 5. Custom Cursor (Lerping/Following) ---
-// --- 5. Custom Cursor (Lerping/Following & Event Delegation) ---
-function initCursor() {
-    const dot = document.getElementById("cursorDot");
-    const ring = document.getElementById("cursorRing");
-    
-    if (!dot || !ring) return;
-
-    let mouseX = 0;
-    let mouseY = 0;
-    let ringX = 0;
-    let ringY = 0;
-    
-    window.addEventListener("mousemove", (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        
-        // Immediate position for dot
-        dot.style.left = `${mouseX}px`;
-        dot.style.top = `${mouseY}px`;
-        dot.style.opacity = "1";
-        ring.style.opacity = "1";
     });
 
-    window.addEventListener("mouseout", () => {
-        dot.style.opacity = "0";
-        ring.style.opacity = "0";
-    });
-
-    // Custom ring animation using requestAnimationFrame for smooth lag effect
-    function animateRing() {
-        const lerp = 0.12; // spotlight lag speed
-        ringX += (mouseX - ringX) * lerp;
-        ringY += (mouseY - ringY) * lerp;
-        
-        ring.style.left = `${ringX}px`;
-        ring.style.top = `${ringY}px`;
-        
-        requestAnimationFrame(animateRing);
+    if (drawerShowreelBtn) {
+        drawerShowreelBtn.addEventListener('click', () => {
+            closeDrawer();
+            if (typeof window.openMasterShowreelModal === 'function') {
+                window.openMasterShowreelModal(drawerShowreelBtn, 0);
+            }
+        });
     }
-    animateRing();
 
-    // Event delegation: dynamic hover scaling over all current and future interactive elements
-    document.addEventListener("mouseover", (e) => {
-        if (e.target.closest(".interactive-el")) {
-            ring.classList.add("cursor-hover");
+    drawer.querySelectorAll('a.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+            const secId = link.getAttribute('data-section') || (link.getAttribute('href') || '').replace('#', '');
+            closeDrawer();
+            if (secId && typeof window.triggerDeliberateCutFeedback === 'function') {
+                window.triggerDeliberateCutFeedback(secId, null);
+            }
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !drawer.hidden) {
+            closeDrawer();
+            menuBtn.focus();
         }
     });
 
-    document.addEventListener("mouseout", (e) => {
-        if (e.target.closest(".interactive-el")) {
-            ring.classList.remove("cursor-hover");
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 900 && !drawer.hidden) {
+            closeDrawer();
         }
-    });
+    }, { passive: true });
 }
 
-// --- 6. Ambient Glow Mouse Tracker (Performance Optimized) ---
-// --- 6. Ambient Glow Mouse Tracker & Parallax Blobs ---
-function initAmbientGlow() {
-    const glow = document.getElementById("cursorGlow");
-    const blob1 = document.getElementById("blob1");
-    const blob2 = document.getElementById("blob2");
-    const blob3 = document.getElementById("blob3");
-    
-    if (!glow) return;
+function initVerticalReelCarousel() {
+    const deck = document.getElementById('verticalPosterDeck');
+    const prevBtn = document.getElementById('verticalReelPrev');
+    const nextBtn = document.getElementById('verticalReelNext');
+    const cards = deck ? Array.from(deck.querySelectorAll('.poster-plate')) : [];
+    if (!deck || !prevBtn || !nextBtn || cards.length < 2) return;
+
+    let updateRaf = null;
+    const updateButtons = () => {
+        const maxScroll = Math.max(0, deck.scrollWidth - deck.clientWidth);
+        const scrollLeft = Math.max(0, deck.scrollLeft);
+        const deckRect = deck.getBoundingClientRect();
+        const firstCardRect = cards[0].getBoundingClientRect();
+        const startScroll = Math.max(0, firstCardRect.left - deckRect.left + scrollLeft);
+        const hasCarousel = maxScroll > 2;
+        prevBtn.disabled = !hasCarousel || scrollLeft <= startScroll + 2;
+        nextBtn.disabled = !hasCarousel || scrollLeft >= maxScroll - 2;
+    };
+    const scheduleButtonUpdate = () => {
+        if (updateRaf) return;
+        updateRaf = window.requestAnimationFrame(() => {
+            updateRaf = null;
+            updateButtons();
+        });
+    };
+    const scrollOneReel = (direction) => {
+        const card = cards[0];
+        const gap = parseFloat(window.getComputedStyle(deck).columnGap || window.getComputedStyle(deck).gap) || 0;
+        const step = card ? card.getBoundingClientRect().width + gap : deck.clientWidth * 0.8;
+        const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        deck.scrollBy({ left: direction * step, behavior: reducedMotion ? 'auto' : 'smooth' });
+        window.setTimeout(updateButtons, reducedMotion ? 0 : 360);
+    };
+
+    prevBtn.addEventListener('click', () => scrollOneReel(-1));
+    nextBtn.addEventListener('click', () => scrollOneReel(1));
+    deck.addEventListener('scroll', scheduleButtonUpdate, { passive: true });
+    deck.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        scrollOneReel(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    window.addEventListener('resize', scheduleButtonUpdate, { passive: true });
+    updateButtons();
+}
+
+function initPageTimelineRail() {
+    const navEl = document.getElementById('siteNav');
+    const railEl = document.getElementById('pageTimelineRail');
+    const seqReadoutEl = document.getElementById('nleSeqReadout');
+    const viewportEl = document.getElementById('timelineNleViewport');
+    const trackCanvasEl = document.getElementById('timelineTrackCanvas');
+    const rulerEl = document.getElementById('timelineRulerTrack');
+    const needleEl = document.getElementById('timelinePlayheadNeedle');
+    const rulerSegs = railEl ? Array.from(railEl.querySelectorAll('.nle-ruler-seg[data-section]')) : [];
+    const clipSlots = railEl ? Array.from(railEl.querySelectorAll('.nle-clip-slot')) : [];
+    const clips = railEl ? Array.from(railEl.querySelectorAll('.timeline-clip[data-section]')) : [];
+    const sections = clips.map((clip) => document.getElementById(clip.getAttribute('data-section')));
+    const chapterLabels = clips.map((clip) => {
+        const label = (clip.querySelector('.clip-label') && clip.querySelector('.clip-label').textContent.trim()) || 'Section';
+        return label.toUpperCase();
+    });
 
     let ticking = false;
+    let isRulerScrubbing = false;
+    let deliberateTargetIdx = -1;
+    let deliberateTargetY = 0;
+    let deliberateStartTime = 0;
+    let deliberateUntil = 0;
+    let glideTimer = null;
+    let userViewportPanUntil = 0;
+    let programmaticViewportScrollUntil = 0;
 
-    window.addEventListener("mousemove", (e) => {
-        if (!ticking) {
-            window.requestAnimationFrame(() => {
-                // Move the ambient glow following the cursor
-                glow.style.left = `${e.clientX}px`;
-                glow.style.top = `${e.clientY}px`;
-                
-                // Parallax shift background blobs based on viewport center offset
-                const centerX = window.innerWidth / 2;
-                const centerY = window.innerHeight / 2;
-                const offsetX = (e.clientX - centerX) / centerX;
-                const offsetY = (e.clientY - centerY) / centerY;
-                
-                if (blob1) blob1.style.transform = `translate3d(${offsetX * 25}px, ${offsetY * 25}px, 0)`;
-                if (blob2) blob2.style.transform = `translate3d(${offsetX * -35}px, ${offsetY * -35}px, 0)`;
-                if (blob3) blob3.style.transform = `translate3d(${offsetX * 20}px, ${offsetY * -20}px, 0)`;
-                
-                ticking = false;
-            });
-            ticking = true;
-        }
-    });
-}
-
-// --- 6.5 Glowing Circular Particles Background (Scroll-Aware & Synthwave Colors) ---
-// Helper to convert hex to RGB
-function hexToRgb(hex) {
-    const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
-    const fullHex = hex.replace(shorthandRegex, (m, r, g, b) => r + r + g + g + b + b);
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(fullHex);
-    return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : null;
-}
-
-function initBuxelParticles() {
-    const canvas = document.getElementById("particlesCanvas");
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
-
-    const isMobileDevice = window.innerWidth < 768;
-
-    // Grid settings for fluid velocity field
-    const spacing = isMobileDevice ? 150 : 100; // cell size in pixels (larger on mobile for performance)
-    let cols = Math.ceil(width / spacing) + 2;
-    let rows = Math.ceil(height / spacing) + 2;
-    let grid = [];
-
-    function initGrid() {
-        cols = Math.ceil(width / spacing) + 2;
-        rows = Math.ceil(height / spacing) + 2;
-        grid = [];
-        for (let x = 0; x < cols; x++) {
-            grid[x] = [];
-            for (let y = 0; y < rows; y++) {
-                grid[x][y] = { vx: 0, vy: 0 };
-            }
-        }
-    }
-    initGrid();
-
-    // Mouse tracking
-    let mouse = { x: 0, y: 0, px: 0, py: 0, active: false };
-
-    // Fluid particles
-    let particles = [];
-    const particleCount = isMobileDevice ? 35 : 100; // Optimized particle count for lower-end CPUs
-    const colors = ["#00f0ff", "#ff00a0", "#7b00ff"]; // Premium Cyan, Sunset Magenta, Deep Violet
-
-    // Large Nebula Blobs
-    let nebulae = [];
-    const nebulaCount = isMobileDevice ? 2 : 4; // Optimized nebula count for lower-end CPUs
-
-    // Pre-render a soft glow sprite sheet for particles to make rendering ultra-lightweight
-    const glowCanvas = document.createElement("canvas");
-    glowCanvas.width = 240; // 3 colors * 80px
-    glowCanvas.height = 80;
-    const glowCtx = glowCanvas.getContext("2d");
-
-    colors.forEach((color, index) => {
-        const cx = index * 80 + 40;
-        const cy = 40;
-        const radius = 38;
-        const rgb = hexToRgb(color);
-
-        const grad = glowCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, "rgba(255, 255, 255, 1)");
-        grad.addColorStop(0.1, `rgba(${rgb}, 0.8)`);
-        grad.addColorStop(0.3, `rgba(${rgb}, 0.25)`);
-        grad.addColorStop(0.6, `rgba(${rgb}, 0.08)`);
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-
-        glowCtx.fillStyle = grad;
-        glowCtx.beginPath();
-        glowCtx.arc(cx, cy, radius, 0, Math.PI * 2);
-        glowCtx.fill();
-    });
-
-    // Pre-render large soft nebula glows (caching radial gradients to avoid heavy runtime math)
-    const nebulaCanvases = colors.map(color => {
-        const nc = document.createElement("canvas");
-        nc.width = 500;
-        nc.height = 500;
-        const nctx = nc.getContext("2d");
-        const rgb = hexToRgb(color);
-        
-        const grad = nctx.createRadialGradient(250, 250, 0, 250, 250, 250);
-        grad.addColorStop(0, `rgba(${rgb}, 1.0)`);
-        grad.addColorStop(0.5, `rgba(${rgb}, 0.5)`);
-        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        
-        nctx.fillStyle = grad;
-        nctx.beginPath();
-        nctx.arc(250, 250, 250, 0, Math.PI * 2);
-        nctx.fill();
-        return nc;
-    });
-
-    // Create particles
-    function createParticles() {
-        particles = [];
-        for (let i = 0; i < particleCount; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: 0,
-                vy: 0,
-                size: Math.random() * 1.4 + 0.4,
-                colorIndex: Math.floor(Math.random() * colors.length),
-                alpha: Math.random() * 0.4 + 0.2, // Increased visibility
-                decay: Math.random() * 0.0015 + 0.0008
-            });
-        }
-    }
-
-    // Create large nebula blobs
-    function createNebulae() {
-        nebulae = [];
-        for (let i = 0; i < nebulaCount; i++) {
-            const colorIdx = i % colors.length;
-            nebulae.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: 0,
-                vy: 0,
-                radius: Math.random() * 250 + 220, // Larger soft radius for seamless clouds
-                colorIndex: colorIdx,
-                alpha: Math.random() * 0.04 + 0.02, // Subtle noticeable but low opacity
-                angle: Math.random() * Math.PI * 2,
-                speed: Math.random() * 0.15 + 0.05
-            });
-        }
-    }
-
-    createParticles();
-    createNebulae();
-
-    // Event listeners
-    let lastWidth = window.innerWidth;
-    window.addEventListener("resize", () => {
-        if (window.innerWidth === lastWidth) return; // Skip resize on mobile scroll (address bar hide/show)
-        lastWidth = window.innerWidth;
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-        initGrid();
-        createParticles();
-        createNebulae();
-    });
-
-    window.addEventListener("mousemove", (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-        mouse.active = true;
-    });
-
-    window.addEventListener("mouseleave", () => {
-        mouse.active = false;
-    });
-
-    // Track scroll
-    let lastScrollY = window.scrollY;
-
-    // Simulation loop
-    function animate() {
-        ctx.clearRect(0, 0, width, height);
-        ctx.globalCompositeOperation = "screen";
-
-        const scrollY = window.scrollY;
-        const dScrollY = scrollY - lastScrollY;
-        lastScrollY = scrollY;
-
-        // 1. Add forces to the grid from mouse movement
-        if (mouse.active) {
-            const dx = mouse.x - mouse.px;
-            const dy = mouse.y - mouse.py;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist > 0.5) {
-                // Find cell
-                const gridX = Math.floor(mouse.x / spacing);
-                const gridY = Math.floor(mouse.y / spacing);
-
-                // Add force to a 3x3 block around the mouse
-                for (let i = -1; i <= 1; i++) {
-                    for (let j = -1; j <= 1; j++) {
-                        const cx = gridX + i;
-                        const cy = gridY + j;
-                        if (cx >= 0 && cx < cols && cy >= 0 && cy < rows) {
-                            const weight = 1 / (1 + i*i + j*j);
-                            grid[cx][cy].vx += dx * 0.16 * weight;
-                            grid[cx][cy].vy += dy * 0.16 * weight;
-                        }
-                    }
-                }
-            }
-        }
-
-        // Add scroll force to grid (pushes fluid upwards when scrolling down)
-        if (Math.abs(dScrollY) > 0.1) {
-            const forceY = -dScrollY * 0.08;
-            for (let x = 0; x < cols; x++) {
-                for (let y = 0; y < rows; y++) {
-                    grid[x][y].vy += forceY * (Math.random() * 0.5 + 0.5);
-                }
-            }
-        }
-
-        // Update mouse previous positions
-        mouse.px = mouse.x;
-        mouse.py = mouse.y;
-
-        // 2. Decay grid velocities
-        for (let x = 0; x < cols; x++) {
-            for (let y = 0; y < rows; y++) {
-                grid[x][y].vx *= 0.94;
-                grid[x][y].vy *= 0.94;
-            }
-        }
-
-        // 3. Draw and Update Large Nebula Blobs
-        const time = Date.now() * 0.001;
-        nebulae.forEach(n => {
-            // Get local grid velocity
-            const gx = Math.max(0, Math.min(cols - 1, Math.floor(n.x / spacing)));
-            const gy = Math.max(0, Math.min(rows - 1, Math.floor(n.y / spacing)));
-            const cell = grid[gx][gy];
-
-            n.vx += cell.vx * 0.03;
-            n.vy += cell.vy * 0.03;
-
-            // Slowly drift organically
-            n.vx += Math.sin(time * n.speed + n.angle) * 0.05;
-            n.vy += Math.cos(time * n.speed + n.angle) * 0.05;
-
-            // Apply damping
-            n.vx *= 0.95;
-            n.vy *= 0.95;
-
-            n.x += n.vx;
-            n.y += n.vy;
-
-            // Keep within bounds with smooth wrap
-            if (n.x < -n.radius) n.x = width + n.radius;
-            else if (n.x > width + n.radius) n.x = -n.radius;
-            if (n.y < -n.radius) n.y = height + n.radius;
-            else if (n.y > height + n.radius) n.y = -n.radius;
-
-            // Draw nebula using pre-rendered canvas sprite (super fast!)
-            ctx.globalAlpha = n.alpha;
-            ctx.drawImage(nebulaCanvases[n.colorIndex], n.x - n.radius, n.y - n.radius, n.radius * 2, n.radius * 2);
-        });
-
-        // 4. Update and Draw Fluid Particles (Stardust)
-        particles.forEach(p => {
-            const gx = Math.max(0, Math.min(cols - 1, Math.floor(p.x / spacing)));
-            const gy = Math.max(0, Math.min(rows - 1, Math.floor(p.y / spacing)));
-            const cell = grid[gx][gy];
-
-            p.vx += cell.vx * 0.08;
-            p.vy += cell.vy * 0.08;
-
-            // Slow organic drift
-            p.vx += (Math.random() - 0.5) * 0.05;
-            p.vy += (Math.random() - 0.5) * 0.05;
-
-            // Apply damping
-            p.vx *= 0.94;
-            p.vy *= 0.94;
-
-            p.x += p.vx;
-            p.y += p.vy;
-
-            // Fade in/out particle organically
-            p.alpha -= p.decay;
-            if (p.alpha <= 0 || p.x < 0 || p.x > width || p.y < 0 || p.y > height) {
-                // Regenerate
-                p.x = Math.random() * width;
-                p.y = Math.random() * height;
-                p.vx = 0;
-                p.vy = 0;
-                p.alpha = Math.random() * 0.4 + 0.2; // Brighter regenerated stardust
-            }
-
-            // Draw particle using the offscreen canvas sprite sheet (super fast!)
-            ctx.globalAlpha = p.alpha;
-            const srcX = p.colorIndex * 80 + 1;
-            const srcY = 1;
-            const size = p.size * 12.0; // Draw size
-            ctx.drawImage(glowCanvas, srcX, srcY, 78, 78, p.x - size/2, p.y - size/2, size, size);
-        });
-
-        ctx.globalAlpha = 1.0;
-        if (!window.bgAnimationPaused) {
-            requestAnimationFrame(animate);
-        }
-    }
-
-    window.bgAnimationPaused = false;
-    window.pauseBgAnimation = function() {
-        window.bgAnimationPaused = true;
-        // Keep elements visible to show through the transparent modal, but freeze the animation loops to save CPU/GPU cycles
+    const getVisualHeaderHeight = () => {
+        if (!navEl) return 102;
+        const hitPad = parseFloat(window.getComputedStyle(navEl).getPropertyValue('--clip-hit-pad') || '0') || 0;
+        const rectH = navEl.getBoundingClientRect().height || navEl.offsetHeight || 102;
+        return Math.max(54, Math.round(rectH - hitPad));
     };
 
-    window.resumeBgAnimation = function() {
-        if (window.bgAnimationPaused) {
-            window.bgAnimationPaused = false;
-            requestAnimationFrame(animate);
+    const syncHeaderMetrics = () => {
+        const visualH = getVisualHeaderHeight();
+        document.documentElement.style.setProperty('--nav-sticky-offset', `${visualH + 8}px`);
+        return visualH;
+    };
+    if (navEl) {
+        navEl.addEventListener('transitionend', () => syncHeaderMetrics(), { passive: true });
+    }
+
+    const setPlayheadPx = (px) => {
+        if (needleEl) needleEl.style.setProperty('--playhead-px', `${px.toFixed(1)}px`);
+    };
+
+    const cancelDeliberateGlide = () => {
+        deliberateTargetIdx = -1;
+        deliberateUntil = 0;
+        clearTimeout(glideTimer);
+        if (needleEl) needleEl.classList.remove('is-cut-gliding');
+        if (typeof window.__setEditorialJumpTarget === 'function') {
+            window.__setEditorialJumpTarget(null, false);
         }
     };
 
-    animate();
-}
-
-// --- 7. Lightweight 3D Tilt Effect ---
-// --- 7. Lightweight 3D Tilt Effect ---
-function initTiltEffect() {
-    if (window.innerWidth < 768) return; // Disable tilt on mobile for performance
-    // Only target elements that haven't been initialized yet to avoid duplicate listeners
-    const tiltCards = document.querySelectorAll(".tilt:not(.tilt-initialized)");
-    
-    tiltCards.forEach(card => {
-        card.classList.add("tilt-initialized");
-        card.addEventListener("mousemove", (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left; // x coordinate inside element
-            const y = e.clientY - rect.top;  // y coordinate inside element
-            
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            
-            // Maximum tilt angle (in degrees) - check data-tilt-max attribute or default to 6
-            const maxTiltAttr = card.getAttribute("data-tilt-max");
-            const maxTilt = maxTiltAttr ? parseFloat(maxTiltAttr) : 6;
-            const rotateX = ((centerY - y) / centerY) * maxTilt;
-            const rotateY = ((x - centerX) / centerX) * maxTilt;
-            
-            // Get scale factor from data attribute (default to 1.02)
-            const scale = card.getAttribute("data-tilt-scale") || "1.02";
-
-            card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(${scale}, ${scale}, ${scale})`;
-            card.style.transition = "none";
+    const computeAnchors = (scrollY, maxScroll) => {
+        const navHeight = syncHeaderMetrics();
+        const anchors = sections.map((sec, idx) => {
+            if (idx === 0 || !sec) return 0;
+            const top = sec.getBoundingClientRect().top + scrollY;
+            return Math.max(0, Math.min(maxScroll, top - navHeight - 8));
         });
-        
-        card.addEventListener("mouseleave", () => {
-            card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-            card.style.transition = "transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
-        });
-    });
-}
-
-// --- 8. Dynamic Portfolio Filtering & Modal ---
-function initPortfolio() {
-    const grid = document.getElementById("portfolio-grid");
-    const track = document.getElementById("portfolio-track");
-    const tabs = document.querySelectorAll(".portfolio-tab-btn");
-    const prevBtn = document.getElementById("prevProjectBtn");
-    const nextBtn = document.getElementById("nextProjectBtn");
-    
-    if (!grid || !track) return;
-
-    let isHovered = false;
-    let scrollPos = 0;
-    let autoScrollActive = true;
-    let isTransitioning = false;
-    const scrollSpeed = 0.5; // Butter smooth slow marquee offset per frame
-    let loopWidth = 0;
-    let renderListLength = 0;
-    let hasDragged = false;
-    let startX = 0;
-    let currentX = 0;
-    let startY = 0;
-    let activePointerId = null;
-    let dragAxis = null;
-    let isDragging = false;
-    let dragStartScrollPos = 0;
-    let autoScrollResumeTimeout = null;
-    let preloadTimeout = null;
-    let preloadedProjectId = null;
-
-    // Initial render default to Best of the Best
-    renderProjectsList("featured");
-
-    const triggerBtn = document.getElementById("filterTriggerBtn");
-    const dropdownMenu = document.getElementById("filterDropdownMenu");
-    const currentLabel = document.getElementById("currentCategoryLabel");
-    const dropdownItems = document.querySelectorAll(".filter-dropdown-item");
-
-    const categoryLabelMap = {
-        featured: "Best of the Best",
-        all: "All Projects",
-        editing: "Video Editing",
-        color: "Color Grading",
-        translation: "Translation"
+        for (let i = 1; i < anchors.length; i += 1) {
+            if (anchors[i] < anchors[i - 1]) anchors[i] = anchors[i - 1];
+        }
+        return anchors;
     };
 
-    function filterCategory(category) {
-        // Sync Desktop tabs
-        tabs.forEach(t => {
-            if (t.dataset.category === category) {
-                t.classList.add("active");
-                t.setAttribute("aria-selected", "true");
+    const setActiveClipState = (activeIndex, spanIdx, progInSpan) => {
+        clips.forEach((clip, idx) => {
+            const isActive = idx === activeIndex;
+            clip.classList.toggle('is-active', isActive);
+            if (rulerSegs[idx]) rulerSegs[idx].classList.toggle('is-active', isActive);
+            if (isActive) {
+                clip.setAttribute('aria-current', 'location');
             } else {
-                t.classList.remove("active");
-                t.setAttribute("aria-selected", "false");
+                clip.removeAttribute('aria-current');
             }
-        });
 
-        // Sync Custom Glass Dropdown
-        if (currentLabel) {
-            currentLabel.textContent = categoryLabelMap[category] || "Best of the Best";
+            let clipFill = 0;
+            if (idx < spanIdx) clipFill = 1;
+            else if (idx === spanIdx) clipFill = progInSpan;
+            clip.style.setProperty('--clip-prog', clipFill.toFixed(4));
+        });
+        if (seqReadoutEl && chapterLabels[activeIndex]) {
+            seqReadoutEl.textContent = chapterLabels[activeIndex];
         }
-        dropdownItems.forEach(item => {
-            if (item.dataset.category === category) {
-                item.classList.add("active");
-            } else {
-                item.classList.remove("active");
-            }
-        });
-
-        // Close dropdown
-        if (triggerBtn && dropdownMenu) {
-            triggerBtn.classList.remove("open");
-            dropdownMenu.classList.remove("active");
-            triggerBtn.setAttribute("aria-expanded", "false");
-        }
-
-        // Render projects
-        grid.style.opacity = "0";
-        setTimeout(() => {
-            renderProjectsList(category);
-            scrollPos = 0;
-            track.style.transition = "none";
-            track.style.transform = `translate3d(0px, 0, 0)`;
-            grid.style.opacity = "1";
-            
-            setTimeout(() => {
-                updateLoopBounds();
-                initTiltEffect();
-            }, 50);
-        }, 250);
-    }
-
-    // Toggle custom dropdown popover
-    if (triggerBtn && dropdownMenu) {
-        triggerBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const isOpen = dropdownMenu.classList.contains("active");
-            if (isOpen) {
-                triggerBtn.classList.remove("open");
-                dropdownMenu.classList.remove("active");
-                triggerBtn.setAttribute("aria-expanded", "false");
-            } else {
-                triggerBtn.classList.add("open");
-                dropdownMenu.classList.add("active");
-                triggerBtn.setAttribute("aria-expanded", "true");
-            }
-        });
-
-        dropdownItems.forEach(item => {
-            item.addEventListener("click", (e) => {
-                e.stopPropagation();
-                filterCategory(item.dataset.category);
-            });
-        });
-
-        document.addEventListener("click", (e) => {
-            if (!e.target.closest(".custom-filter-dropdown")) {
-                triggerBtn.classList.remove("open");
-                dropdownMenu.classList.remove("active");
-                triggerBtn.setAttribute("aria-expanded", "false");
-            }
-        });
-    }
-
-    // Desktop Tab Clicks
-    tabs.forEach(tab => {
-        tab.addEventListener("click", () => {
-            filterCategory(tab.dataset.category);
-        });
-    });
-
-    function renderProjectsList(category) {
-        track.innerHTML = "";
-        
-        const filtered = category === "all" 
-            ? projectsData 
-            : projectsData.filter(p => {
-                if (Array.isArray(p.category)) {
-                    return p.category.includes(category);
-                }
-                return p.category === category;
-            });
-            
-        if (filtered.length === 0) return;
-
-        // Build duplicates until list is at least 8 items
-        let renderList = [...filtered];
-        while (renderList.length < 8) {
-            renderList = renderList.concat(filtered);
-        }
-        renderListLength = renderList.length;
-
-        // Double the final cards array to create a seamless seamless loop wrap
-        const finalCards = renderList.concat(renderList);
-
-        finalCards.forEach((project, idx) => {
-            const card = document.createElement("article");
-            card.className = "project-card glass interactive-el";
-            card.tabIndex = 0;
-            card.setAttribute("role", "button");
-            card.setAttribute("aria-label", `Open project: ${project.title}`);
-            card.dataset.id = project.id;
-            
-            // Render top 3 tools as tag pills
-            const tagsHTML = project.tools.slice(0, 3)
-                .map(tool => `<span class="project-tag-pill">${tool}</span>`)
-                .join('');
-
-            const catNameMap = {
-                editing: 'Video Editing',
-                color: 'Color Grading',
-                translation: 'Translation'
-            };
-            if (Array.isArray(project.category)) {
-                catText = project.category.filter(cat => cat !== 'featured').map(cat => catNameMap[cat]).join(" & ");
-            } else {
-                catText = catNameMap[project.category] || 'Video Editing';
-            }
-
-            const isPortrait = project.aspect === "portrait";
-            const imageWrapClass = isPortrait ? "card-image-wrap aspect-portrait" : "card-image-wrap aspect-landscape";
-            const imageWrapStyle = isPortrait ? `style="--bg-image: url('${project.thumbnail}');"` : '';
-            
-            const badgeHTML = isPortrait 
-                ? `<div class="ratio-badge portrait">
-                    <svg width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><rect x="1" y="1" width="6" height="10" rx="1"/></svg>
-                    <span>9:16 Reel</span>
-                   </div>`
-                : `<div class="ratio-badge landscape">
-                    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><rect x="1" y="1" width="10" height="6" rx="1"/></svg>
-                    <span>16:9 Film</span>
-                   </div>`;
-
-            card.innerHTML = `
-                <div class="${imageWrapClass}" ${imageWrapStyle}>
-                    ${badgeHTML}
-                    <img class="card-thumbnail-static" src="${project.thumbnail}" alt="${project.title}" loading="lazy">
-                    ${project.previewUrl ? `<img class="card-thumbnail-preview" src="${project.previewUrl}" alt="${project.title} Preview" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; z-index: 2;">` : ''}
-                    <div class="play-hover-indicator" style="z-index: 3;">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z"/>
-                        </svg>
-                    </div>
-                </div>
-                <div class="project-category">${catText}</div>
-                <h3 class="project-card-title">${project.title}</h3>
-                <p class="project-card-excerpt">${project.description}</p>
-                <div class="project-tags-wrap">${tagsHTML}</div>
-            `;
-            
-            // Hover play preview fade effect
-            const previewImg = card.querySelector(".card-thumbnail-preview");
-            if (previewImg) {
-                card.addEventListener("mouseenter", () => {
-                    previewImg.style.opacity = "1";
-                });
-                card.addEventListener("mouseleave", () => {
-                    previewImg.style.opacity = "0";
-                });
-            }
-            
-            // Open modal on click
-            card.addEventListener("click", (e) => {
-                if (hasDragged && e.detail !== 0) {
-                    return;
-                }
-                openModal(project.id);
-            });
-
-            card.addEventListener("keydown", (e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openModal(project.id);
-                }
-            });
-            track.appendChild(card);
-        });
-
-        updateLoopBounds();
-    }
-
-    function updateLoopBounds() {
-        if (track.children.length === 0) return;
-        const halfIdx = renderListLength;
-        if (track.children[halfIdx]) {
-            loopWidth = track.children[halfIdx].offsetLeft;
-        }
-    }
-
-    window.addEventListener("resize", () => {
-        updateLoopBounds();
-    });
-
-    const getScrollStep = () => {
-        const card = track.querySelector(".project-card");
-        return card ? card.clientWidth + 24 : 384; // Card width + gap
     };
 
-    // --- 3D Semi-Circle Arc Curve & Edge Fade Calculation ---
-    function updateCurvedArc3D() {
-        if (!grid || !track) return;
-        const gridRect = grid.getBoundingClientRect();
-        const centerX = gridRect.left + gridRect.width / 2;
-        const halfWidth = gridRect.width * 0.45;
-
-        const cards = track.querySelectorAll(".project-card");
-        cards.forEach(card => {
-            const cardCenter = gridRect.left + track.offsetLeft + card.offsetLeft + card.offsetWidth / 2 - scrollPos;
-            const normDist = (cardCenter - centerX) / halfWidth;
-
-            // Clamp normDist for smooth bounds
-            const clampedDist = Math.max(-2.5, Math.min(2.5, normDist));
-            const absDist = Math.abs(clampedDist);
-
-            const isMobile = window.innerWidth <= 768;
-
-            // 1. Parabolic / Semi-circle vertical arc (subtler on mobile for perfect fit)
-            const arcFactor = isMobile ? 12 : 38;
-            const arcY = Math.pow(clampedDist, 2) * arcFactor;
-
-            // 2. Semi-circle rotation (subtler on mobile)
-            const rotZFactor = isMobile ? 3.2 : 7.5;
-            const rotateZ = clampedDist * rotZFactor;
-
-            // 3. Coverflow 3D perspective Y rotation
-            const rotYFactor = isMobile ? 5 : 13;
-            const rotateY = -clampedDist * rotYFactor;
-
-            // 4. Center card scale focus & elevation
-            const scaleFactor = isMobile ? 0.05 : 0.09;
-            const scale = Math.max(0.85, 1.05 - absDist * scaleFactor);
-
-            // 5. Edge Fade-Out Animation: smooth fade for cards exiting/entering left and right panels
-            const edgeFade = Math.max(0.05, 1 - Math.pow(absDist / 1.75, 3));
-
-            card.style.transform = `translate3d(0, ${arcY}px, 0) scale(${scale}) rotateZ(${rotateZ}deg) rotateY(${rotateY}deg)`;
-            card.style.opacity = edgeFade.toFixed(3);
-            card.style.zIndex = Math.round(100 - absDist * 20);
-        });
+    const markUserViewportPan = () => {
+        userViewportPanUntil = performance.now() + 2000;
+    };
+    if (viewportEl) {
+        viewportEl.addEventListener('touchstart', markUserViewportPan, { passive: true });
+        viewportEl.addEventListener('pointerdown', markUserViewportPan, { passive: true });
+        viewportEl.addEventListener('wheel', markUserViewportPan, { passive: true });
+        viewportEl.addEventListener('scroll', () => {
+            if (performance.now() > programmaticViewportScrollUntil) {
+                markUserViewportPan();
+            }
+        }, { passive: true });
     }
 
-    window.carouselPaused = false;
-    function smoothScroll() {
-        if (autoScrollActive && !isHovered && !isTransitioning && loopWidth > 0 && !window.carouselPaused) {
-            scrollPos += scrollSpeed;
-            if (scrollPos >= loopWidth) {
-                scrollPos -= loopWidth; // Seamless wrap-around
-            }
-            track.style.transition = "none";
-            track.style.transform = `translate3d(${-scrollPos}px, 0, 0)`;
-        }
-        
-        // Keep the hit target still while the visitor is pointing at a project.
-        if (!isHovered && !window.carouselPaused) updateCurvedArc3D();
-        
-        requestAnimationFrame(smoothScroll);
-    }
-
-    // Start the marquee-style 3D Arc loop
-    requestAnimationFrame(smoothScroll);
-
-    // One pointer gesture for mouse, pen and touch. A tap never moves the card.
-    grid.addEventListener("pointerenter", () => { isHovered = true; });
-    grid.addEventListener("pointerleave", () => { if (!isDragging) isHovered = false; });
-    grid.addEventListener("focusin", () => { isHovered = true; });
-    grid.addEventListener("focusout", e => { if (!grid.contains(e.relatedTarget)) isHovered = false; });
-    grid.addEventListener("dragstart", e => e.preventDefault());
-    grid.addEventListener("pointerdown", e => {
-        if (!e.isPrimary || e.button !== 0) return;
-        if (e.target.closest("a, button, select, textarea, input")) return;
-        activePointerId = e.pointerId;
-        isDragging = true;
-        hasDragged = false;
-        dragAxis = null;
-        isHovered = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        dragStartScrollPos = scrollPos;
-        clearTimeout(autoScrollResumeTimeout);
-    });
-    window.addEventListener("pointermove", e => {
-        if (!isDragging || e.pointerId !== activePointerId) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (!dragAxis) {
-            if (Math.hypot(dx, dy) < 10) return;
-            hasDragged = true;
-            dragAxis = Math.abs(dx) > Math.abs(dy) ? "horizontal" : "vertical";
-            if (dragAxis === "horizontal") {
-                grid.setPointerCapture(e.pointerId);
-                grid.style.cursor = "grabbing";
-                track.style.transition = "none";
-            }
-        }
-        if (dragAxis !== "horizontal") return;
-        let next = dragStartScrollPos - dx;
-        if (loopWidth > 0) next = ((next % loopWidth) + loopWidth) % loopWidth;
-        scrollPos = next;
-        track.style.transform = `translate3d(${-scrollPos}px, 0, 0)`;
-        updateCurvedArc3D();
-    });
-    function finishCardGesture(e) {
-        if (e.pointerId !== activePointerId) return;
-        if (e.type === "pointercancel") hasDragged = true;
-        if (grid.hasPointerCapture(e.pointerId)) grid.releasePointerCapture(e.pointerId);
-        activePointerId = null;
-        isDragging = false;
-        grid.style.cursor = "";
-        clearTimeout(autoScrollResumeTimeout);
-        autoScrollResumeTimeout = setTimeout(() => {
-            if (!grid.matches(":hover") && !grid.contains(document.activeElement)) isHovered = false;
-        }, 2500);
-    }
-    window.addEventListener("pointerup", finishCardGesture);
-    window.addEventListener("pointercancel", finishCardGesture);
-
-    if (prevBtn && nextBtn) {
-        prevBtn.addEventListener("mouseenter", () => { isHovered = true; });
-        prevBtn.addEventListener("mouseleave", () => { isHovered = false; });
-        nextBtn.addEventListener("mouseenter", () => { isHovered = true; });
-        nextBtn.addEventListener("mouseleave", () => { isHovered = false; });
-
-        // Manual scroll clicks using smooth CSS transitions on translate3d
-        prevBtn.addEventListener("click", () => {
-            if (loopWidth === 0 || isTransitioning) return;
-            
-            isTransitioning = true;
-            const step = getScrollStep();
-            
-            // Seamless boundary wrap before transition
-            if (scrollPos <= 0) {
-                scrollPos += loopWidth;
-                track.style.transition = "none";
-                track.style.transform = `translate3d(${-scrollPos}px, 0, 0)`;
-                track.offsetHeight; // Force layout recalculation
-            }
-            
-            const targetScrollPos = scrollPos - step;
-            track.style.transition = "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)";
-            track.style.transform = `translate3d(${-targetScrollPos}px, 0, 0)`;
-            scrollPos = targetScrollPos;
-
-            setTimeout(() => {
-                isTransitioning = false;
-            }, 400);
-        });
-
-        nextBtn.addEventListener("click", () => {
-            if (loopWidth === 0 || isTransitioning) return;
-            
-            isTransitioning = true;
-            const step = getScrollStep();
-            
-            // Seamless boundary wrap before transition
-            if (scrollPos >= loopWidth) {
-                scrollPos -= loopWidth;
-                track.style.transition = "none";
-                track.style.transform = `translate3d(${-scrollPos}px, 0, 0)`;
-                track.offsetHeight; // Force layout recalculation
-            }
-            
-            const targetScrollPos = scrollPos + step;
-            track.style.transition = "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)";
-            track.style.transform = `translate3d(${-targetScrollPos}px, 0, 0)`;
-            scrollPos = targetScrollPos;
-
-            setTimeout(() => {
-                isTransitioning = false;
-            }, 400);
-        });
-    }
-
-    // Modal Control Logic
-    const modal = document.getElementById("projectModal");
-    const closeBtn = document.querySelector(".close-modal");
-    const backdrop = document.querySelector(".modal-backdrop");
-    
-    function loadProjectMedia(project, mediaContainer, externalLink, projectId) {
-        window.disposeInlineDrivePlayer?.();
-        externalLink.parentElement.hidden = false;
-        // Clear previous content
-        mediaContainer.innerHTML = "";
-        externalLink.href = project.mediaUrl;
-
-        // Set aspect ratio class
-        if (project.aspect === "portrait") {
-            mediaContainer.classList.add("aspect-portrait");
-            mediaContainer.classList.remove("aspect-landscape");
+    const scrollViewportToNeedle = (needlePx, smooth, forceCenter = false) => {
+        if (!viewportEl || isRulerScrubbing || viewportEl.scrollWidth <= viewportEl.clientWidth + 4) return;
+        const now = performance.now();
+        if (!forceCenter) {
+            if (now < userViewportPanUntil) return;
+            const visibleLeft = viewportEl.scrollLeft;
+            const visibleRight = visibleLeft + viewportEl.clientWidth;
+            if (needlePx >= visibleLeft + 28 && needlePx <= visibleRight - 28) return;
         } else {
-            mediaContainer.classList.add("aspect-landscape");
-            mediaContainer.classList.remove("aspect-portrait");
+            userViewportPanUntil = 0;
         }
-
-        if (window.mountInlineDrivePlayer(project, mediaContainer, externalLink)) return;
-
-        if (project.mediaType === "video") {
-            const url = project.mediaUrl;
-            const isEmbedBlocked = ((projectId >= 22 && projectId <= 28) || projectId === 31 || projectId === 32) && url.includes("facebook.com");
-
-            if (isEmbedBlocked) {
-                mediaContainer.innerHTML = `
-                    <div class="blocked-embed-placeholder">
-                        <div class="blocked-embed-blur-backdrop" style="background-image: url('${project.thumbnail}');"></div>
-                        <div class="blocked-embed-content">
-                            <a href="${project.mediaUrl}" target="_blank" rel="noopener" class="blocked-play-btn interactive-el">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M8 5v14l11-7z"/>
-                                </svg>
-                            </a>
-                            <span class="blocked-embed-note">Play on Facebook</span>
-                            <span class="blocked-embed-subnote">Embedding restricted by Facebook settings</span>
-                        </div>
-                    </div>
-                `;
+        const desiredLeft = Math.max(0, Math.min(viewportEl.scrollWidth - viewportEl.clientWidth, needlePx - viewportEl.clientWidth * 0.45));
+        if (Math.abs(viewportEl.scrollLeft - desiredLeft) > 8) {
+            programmaticViewportScrollUntil = now + (smooth ? 650 : 120);
+            if (smooth && typeof viewportEl.scrollTo === 'function') {
+                viewportEl.scrollTo({ left: desiredLeft, behavior: 'smooth' });
             } else {
-                let iframeAttrs = 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="true"';
-                let embedUrl = url;
-
-                if (url.includes("facebook.com")) {
-                    iframeAttrs = 'scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"';
-                }
-
-                let htmlContent = "";
-                let isGoogleDrive = url.includes("drive.google.com") || url.includes("drive.usercontent.google.com");
-
-                if (isGoogleDrive) {
-                    const fileIdMatch = url.match(/\/file\/d\/([^/]+)/) || url.match(/[?&]id=([^&]+)/);
-                    const fileId = fileIdMatch ? fileIdMatch[1] : "";
-                    const iframeUrl = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : url;
-                    const driveViewUrl = fileId ? `https://drive.google.com/file/d/${fileId}/view?usp=sharing` : url;
-
-                    externalLink.innerHTML = `Open in Google Drive &rarr;`;
-                    externalLink.href = driveViewUrl;
-
-                    htmlContent = `
-                        <div class="video-loader-overlay" id="videoLoaderOverlay">
-                            <div class="video-loader-spinner"></div>
-                            <span class="video-loader-text">Loading Google Drive player...</span>
-                        </div>
-                        <iframe src="${iframeUrl}" ${iframeAttrs} id="activeVideoPlayer" style="width:100%; height:100%; border:none; border-radius:12px; display:block;" onload="const ov=document.getElementById('videoLoaderOverlay'); if(ov){ov.classList.add('fade-out'); setTimeout(()=>{try{ov.remove();}catch(e){}}, 450);}"></iframe>
-                    `;
-                } else if (url.includes("youtube.com") || url.includes("youtu.be") || url.includes("facebook.com") || url.includes("mediadelivery.net")) {
-                    externalLink.innerHTML = url.includes("youtube.com") ? `Watch on YouTube &rarr;` : (url.includes("facebook.com") ? `Watch on Facebook &rarr;` : `Open in full screen &rarr;`);
-                    if (url.includes("youtube.com/embed/")) {
-                        embedUrl = url.includes("?") ? `${url}&autoplay=1` : `${url}?autoplay=1`;
-                    } else if (url.includes("mediadelivery.net")) {
-                        embedUrl = url.replace("player.mediadelivery.net/play/", "iframe.mediadelivery.net/embed/");
-                        embedUrl = embedUrl.includes("?") ? `${embedUrl}&autoplay=true` : `${embedUrl}?autoplay=true`;
-                    }
-                    htmlContent = `
-                        <div class="video-loader-overlay" id="videoLoaderOverlay">
-                            <div class="video-loader-spinner"></div>
-                            <span class="video-loader-text">Loading video player...</span>
-                        </div>
-                        <iframe src="${embedUrl}" ${iframeAttrs} id="activeVideoPlayer" style="width:100%; height:100%; border:none; border-radius:12px; display:block;" onload="const ov=document.getElementById('videoLoaderOverlay'); if(ov){ov.classList.add('fade-out'); setTimeout(()=>{try{ov.remove();}catch(e){}}, 450);}"></iframe>
-                    `;
-                } else {
-                    externalLink.innerHTML = `Open video in new tab &rarr;`;
-                    htmlContent = `<video src="${url}" controls autoplay playsinline id="activeVideoPlayer" style="width:100%; height:100%; border-radius:12px;"></video>`;
-                }
-
-                mediaContainer.innerHTML = htmlContent;
-            }
-        } else {
-            externalLink.innerHTML = `Open image in full screen &rarr;`;
-            mediaContainer.innerHTML = `<img src="${project.mediaUrl}" alt="${project.title}" style="width:100%; height:100%; object-fit:contain; border-radius:12px;">`;
-        }
-    }
-
-    function preloadProject(projectId) {
-        const project = projectsData.find(p => p.id === projectId);
-        if (!project || project.mediaType !== "video") return;
-
-        // Skip if already preloaded
-        if (preloadedProjectId === projectId) return;
-
-        const mediaContainer = document.getElementById("modalMediaContainer");
-        const externalLink = document.getElementById("modalExternalLink");
-        if (!mediaContainer || !externalLink) return;
-
-        loadProjectMedia(project, mediaContainer, externalLink, projectId);
-        preloadedProjectId = projectId;
-    }
-
-    let currentModalProjectId = null;
-
-    function renderModalRelatedTrack(activeId) {
-        const track = document.getElementById("modalRelatedTrack");
-        if (!track) return;
-
-        track.innerHTML = "";
-        const activeProject = projectsData.find(p => p.id === activeId);
-        if (!activeProject) return;
-
-        // Extract active project's categories
-        const activeCats = Array.isArray(activeProject.category) ? activeProject.category : [activeProject.category];
-
-        // Filter projects sharing at least one category, excluding current active project
-        let relatedProjects = projectsData.filter(p => {
-            if (p.id === activeId) return false;
-            const pCats = Array.isArray(p.category) ? p.category : [p.category];
-            return pCats.some(cat => cat !== 'featured' && activeCats.includes(cat));
-        });
-
-        // If fewer than 4 related projects in category, pad with next project sequence
-        if (relatedProjects.length < 4) {
-            const activeIndex = projectsData.findIndex(p => p.id === activeId);
-            for (let i = 1; i <= projectsData.length; i++) {
-                if (relatedProjects.length >= 4) break;
-                const nextProj = projectsData[(activeIndex + i) % projectsData.length];
-                if (nextProj.id !== activeId && !relatedProjects.some(rp => rp.id === nextProj.id)) {
-                    relatedProjects.push(nextProj);
-                }
+                viewportEl.scrollLeft = desiredLeft;
             }
         }
-
-        // Keep strictly 4 curated related projects
-        relatedProjects = relatedProjects.slice(0, 4);
-
-        relatedProjects.forEach(p => {
-            const card = document.createElement("div");
-            card.className = "related-card";
-            card.innerHTML = `
-                <div class="related-thumb-wrap">
-                    <img src="${p.thumbnail}" alt="${p.title}" loading="lazy">
-                </div>
-                <div class="related-card-title">${p.title}</div>
-            `;
-
-            card.addEventListener("click", (e) => {
-                e.stopPropagation();
-                switchModalProject(p.id);
-            });
-
-            track.appendChild(card);
-        });
-    }
-
-    function switchModalProject(projectId) {
-        const project = projectsData.find(p => p.id === projectId);
-        if (!project || !modal) return;
-
-        currentModalProjectId = projectId;
-        const currentIndex = projectsData.findIndex(p => p.id === projectId);
-
-        // Update counter badge
-        const counterEl = document.getElementById("modalNavCounter");
-        if (counterEl) {
-            counterEl.textContent = `Project ${String(currentIndex + 1).padStart(2, '0')} / ${projectsData.length}`;
-        }
-
-        // Populate Modal Fields
-        const catNameMap = {
-            editing: 'Video Editing',
-            color: 'Color Grading',
-            translation: 'Translation'
-        };
-        let catText = "";
-        if (Array.isArray(project.category)) {
-            catText = project.category.filter(cat => cat !== 'featured').map(cat => catNameMap[cat]).join(" & ");
-        } else {
-            catText = catNameMap[project.category] || 'Video Editing';
-        }
-        document.getElementById("modalCategory").textContent = catText;
-        document.getElementById("modalTitle").textContent = project.title;
-        document.getElementById("modalDesc").textContent = project.description;
-        document.getElementById("modalRole").textContent = project.role;
-        document.getElementById("modalTools").textContent = project.tools.join(", ");
-
-        // Handle View Original Post button
-        const actionWrapper = document.getElementById("modalActionWrapper");
-        const originalPostLink = document.getElementById("modalOriginalPostLink");
-        if (actionWrapper && originalPostLink) {
-            if (project.originalPost && project.originalPost.trim() !== "") {
-                originalPostLink.href = project.originalPost;
-                actionWrapper.style.display = "flex";
-            } else {
-                actionWrapper.style.display = "none";
-                originalPostLink.href = "#";
-            }
-        }
-
-        const mediaContainer = document.getElementById("modalMediaContainer");
-        const externalLink = document.getElementById("modalExternalLink");
-
-        window.disposeInlineDrivePlayer?.();
-        // Clear previous video player iframe cleanly
-        if (mediaContainer) {
-            const iframes = mediaContainer.querySelectorAll("iframe");
-            iframes.forEach(iframe => {
-                try { iframe.src = "about:blank"; iframe.remove(); } catch (e) {}
-            });
-            const videos = mediaContainer.querySelectorAll("video");
-            videos.forEach(v => {
-                try { v.pause(); v.src = ""; v.load(); v.remove(); } catch (e) {}
-            });
-            mediaContainer.innerHTML = "";
-        }
-
-        // Load new media fresh
-        loadProjectMedia(project, mediaContainer, externalLink, projectId);
-
-        // Update related videos tray
-        renderModalRelatedTrack(projectId);
-        const modalCard = modal.querySelector('.modal-card');
-        if (modalCard) modalCard.scrollTop = 0;
-    }
-
-    function navigateModal(direction) {
-        if (!currentModalProjectId) return;
-        const currentIndex = projectsData.findIndex(p => p.id === currentModalProjectId);
-        if (currentIndex === -1) return;
-
-        let targetIndex;
-        if (direction === "next") {
-            targetIndex = (currentIndex + 1) % projectsData.length;
-        } else {
-            targetIndex = (currentIndex - 1 + projectsData.length) % projectsData.length;
-        }
-
-        switchModalProject(projectsData[targetIndex].id);
-    }
-
-    function openModal(projectId) {
-        if (!modal) return;
-        switchModalProject(projectId);
-
-        // Pause background rendering to allocate 100% CPU/GPU resources to the video!
-        if (typeof window.pauseBgAnimation === "function") {
-            window.pauseBgAnimation();
-        }
-        window.carouselPaused = true;
-
-        // Show Modal
-        modal.classList.add("active");
-        modal.setAttribute("aria-hidden", "false");
-        document.body.classList.add("modal-open");
-    }
-
-    function closeModal() {
-        if (!modal) return;
-        
-        window.disposeInlineDrivePlayer?.();
-        // Thoroughly stop any playing video & iframe to prevent background audio bugs on all browsers
-        const mediaContainer = document.getElementById("modalMediaContainer");
-        if (mediaContainer) {
-            const iframes = mediaContainer.querySelectorAll("iframe");
-            iframes.forEach(iframe => {
-                try {
-                    iframe.contentWindow.postMessage('pause', '*');
-                    iframe.contentWindow.postMessage(JSON.stringify({ method: 'pause' }), '*');
-                    iframe.contentWindow.postMessage(JSON.stringify({ type: 'pause' }), '*');
-                    iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*');
-                } catch (e) {}
-                try {
-                    iframe.src = "about:blank";
-                    iframe.removeAttribute("src");
-                } catch (e) {}
-                try {
-                    iframe.remove();
-                } catch (e) {}
-            });
-
-            const videos = mediaContainer.querySelectorAll("video");
-            videos.forEach(video => {
-                try {
-                    video.pause();
-                    video.src = "";
-                    video.removeAttribute("src");
-                    video.load();
-                } catch (e) {}
-                try {
-                    video.remove();
-                } catch (e) {}
-            });
-
-            mediaContainer.innerHTML = "";
-        }
-
-        modal.classList.remove("active", "drive-expanded");
-        modal.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("modal-open");
-        window.carouselPaused = false;
-        currentModalProjectId = null;
-
-        // Resume background rendering when modal is closed
-        if (typeof window.resumeBgAnimation === "function") {
-            window.resumeBgAnimation();
-        }
-    }
-
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    if (backdrop) backdrop.addEventListener("click", closeModal);
-
-    // Prev / Next Modal Buttons
-    const modalPrevBtn = document.getElementById("modalPrevBtn");
-    const modalNextBtn = document.getElementById("modalNextBtn");
-    if (modalPrevBtn) {
-        modalPrevBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            navigateModal("prev");
-        });
-    }
-    if (modalNextBtn) {
-        modalNextBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            navigateModal("next");
-        });
-    }
-
-    // Universal click & touch listener: close modal if clicking/tapping anywhere outside .modal-card
-    if (modal) {
-        const handleOutsideDismiss = (e) => {
-            if (modal.classList.contains("active") && !e.target.closest(".modal-card")) {
-                closeModal();
-            }
-        };
-
-        modal.addEventListener("click", handleOutsideDismiss);
-        modal.addEventListener("touchend", handleOutsideDismiss);
-    }
-
-    // Stop audio when tab is hidden or user switches window
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden && modal && modal.classList.contains("active")) {
-            closeModal();
-        }
-    });
-
-    // Stop modal video when user clicks external fullscreen link
-    const extLink = document.getElementById("modalExternalLink");
-    if (extLink) {
-        extLink.addEventListener("click", () => {
-            setTimeout(closeModal, 150);
-        });
-    }
-    
-    // Keyboard navigation inside modal (Escape, ArrowLeft, ArrowRight)
-    window.addEventListener("keydown", (e) => {
-        if (!modal || !modal.classList.contains("active")) return;
-
-        if (e.key === "ArrowLeft") {
-            navigateModal("prev");
-        } else if (e.key === "ArrowRight") {
-            navigateModal("next");
-        } else if (e.key === "Escape") {
-            closeModal();
-        }
-    });
-}
-
-// --- 9. Request / Collaboration Tool Handler (Ezz Tantawy Style) ---
-function initRequestTool() {
-    const wrapper = document.getElementById("requestTool");
-    if (!wrapper) return;
-
-    const badgeBtn = document.getElementById("requestBadgeBtn");
-    const formBody = document.getElementById("requestFormBody");
-    const laneBtns = document.querySelectorAll(".request-lane-btn");
-    const focusHeader = document.getElementById("requestFocusHeader");
-    const focusGroup = document.getElementById("focusSelectorGroup");
-    const selectFocus = document.getElementById("requestTypeSelect");
-
-    const sendBtn = document.getElementById("sendRequestBtn");
-    const providerDropdown = document.getElementById("providerDropdown");
-    const copyMsg = document.getElementById("copyMessage");
-
-    let currentLane = "editing";
-    let activeFocusVal = "";
-
-    // Toggle reveal form choices on Make a Request click
-    if (badgeBtn && formBody) {
-        badgeBtn.addEventListener("click", () => {
-            const isShown = formBody.classList.toggle("show");
-            if (isShown) {
-                badgeBtn.style.boxShadow = "0 0 35px rgba(189, 0, 255, 0.4), 0 0 15px rgba(0, 240, 255, 0.2)";
-                setTimeout(() => {
-                    formBody.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                }, 200);
-            } else {
-                badgeBtn.style.boxShadow = "";
-                // Reset subContent style when collapsing
-                const sub = document.getElementById("requestSubContent");
-                if (sub) {
-                    sub.style.display = "none";
-                    sub.style.maxHeight = "0";
-                    sub.style.opacity = "0";
-                    sub.style.overflow = "hidden";
-                }
-            }
-        });
-    }
-
-    // Request options templates
-    const laneOptions = {
-        editing: [
-            { text: "Short-Form & Reels", val: "Short-Form & Reels" },
-            { text: "Cinematic Films & Promos", val: "Cinematic Films & Promos" },
-            { text: "Long-Form Video Editing", val: "Long-Form Video Editing" }
-        ],
-        color: [
-            { text: "Color Correction & Exposure Matching", val: "Color Correction Only" },
-            { text: "Cinematic Stylized Color Grading", val: "Cinematic Grading" },
-            { text: "Multi-Camera Project Grading", val: "Multi-Cam Matching" }
-        ],
-        translation: [
-            { text: "Video Subtitling (English/Arabic Sync)", val: "Video Subtitling" },
-            { text: "Document & Script Translation", val: "Script Translation" },
-            { text: "Localization & Cultural Proofreading", val: "Localization Proofreading" }
-        ],
-        longterm: [
-            { text: "1-3 Months", val: "1-3 Months" },
-            { text: "3-6 Months", val: "3-6 Months" },
-            { text: "6+ Months", val: "6+ Months" }
-        ]
     };
 
-    const focusHeaders = {
-        editing: "CHOOSE A VIDEO FOCUS",
-        color: "CHOOSE A COLOR FOCUS",
-        translation: "CHOOSE A TRANSLATION FOCUS",
-        longterm: "CHOOSE A COLLABORATION WINDOW"
-    };
+    let clearHistoryScroll = null;
 
-    // Populate the form elements based on selected lane
-    function updateLaneUI(lane) {
-        currentLane = lane;
-
-        // Update active class on lane buttons
-        laneBtns.forEach(btn => {
-            if (btn.dataset.lane === lane) {
-                btn.classList.add("active");
-            } else {
-                btn.classList.remove("active");
-            }
-        });
-
-        // Update focus header text
-        focusHeader.textContent = focusHeaders[lane];
-
-        // Populate focus group buttons
-        focusGroup.innerHTML = "";
-        const options = laneOptions[lane];
-
-        options.forEach((opt, idx) => {
-            const btn = document.createElement("button");
-            btn.className = "request-focus-btn interactive-el";
-            if (idx === 0) {
-                btn.classList.add("active");
-                activeFocusVal = opt.val;
-            }
-            btn.textContent = opt.text;
-            btn.dataset.val = opt.val;
-
-            btn.addEventListener("click", () => {
-                document.querySelectorAll(".request-focus-btn").forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
-                activeFocusVal = opt.val;
-                selectFocus.value = opt.val;
-            });
-
-            focusGroup.appendChild(btn);
-        });
-
-        // Populate select element
-        selectFocus.innerHTML = "";
-        options.forEach(opt => {
-            const o = document.createElement("option");
-            o.value = opt.val;
-            o.textContent = opt.text;
-            selectFocus.appendChild(o);
-        });
-
-        selectFocus.value = activeFocusVal;
-    }
-
-    // Sync dropdown changes back to focus buttons active state
-    selectFocus.addEventListener("change", () => {
-        const focusVal = selectFocus.value;
-        activeFocusVal = focusVal;
-
-        document.querySelectorAll(".request-focus-btn").forEach(btn => {
-            if (btn.dataset.val === focusVal) {
-                btn.classList.add("active");
-            } else {
-                btn.classList.remove("active");
-            }
-        });
-    });
-
-    // Setup lane button event listeners
-    laneBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-            updateLaneUI(btn.dataset.lane);
-            showSubContent();
-        });
-    });
-
-    function showSubContent() {
-        const sub = document.getElementById("requestSubContent");
-        if (sub && (sub.style.display === "none" || !sub.style.display)) {
-            sub.style.display = "block";
-            setTimeout(() => {
-                sub.style.maxHeight = "500px";
-                sub.style.opacity = "1";
-                // Set overflow to visible after transition completes to prevent clipping the dropdown
-                setTimeout(() => {
-                    sub.style.overflow = "visible";
-                }, 650);
-            }, 10);
+    window.activateTimelineCutTarget = (sectionId, opts = {}) => {
+        if (!opts.isHistory && typeof clearHistoryScroll === 'function') {
+            clearHistoryScroll();
         }
-    }
+        const targetIdx = clips.findIndex((c) => c.getAttribute('data-section') === sectionId);
+        if (targetIdx < 0 || !trackCanvasEl || !clipSlots[targetIdx]) return;
 
-    // Toggle dropdown visibility on clicking "Send request"
-    sendBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        providerDropdown.classList.toggle("show");
-    });
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const anchors = computeAnchors(scrollY, maxScroll);
+        const canvasWidth = trackCanvasEl.offsetWidth || 0;
+        const slotLeft = clipSlots[targetIdx].offsetLeft;
+        const slotW = clipSlots[targetIdx].offsetWidth;
+        const atDocEnd = targetIdx === clips.length - 1 && anchors[targetIdx] >= maxScroll - 4;
+        const targetNeedlePx = canvasWidth > 0
+            ? Math.max(4, Math.min(canvasWidth - 4, slotLeft + (atDocEnd ? slotW : 0)))
+            : 24;
 
-    // Close dropdown on click outside
-    document.addEventListener("click", () => {
-        providerDropdown.classList.remove("show");
-    });
+        setActiveClipState(targetIdx, targetIdx, atDocEnd ? 1 : 0);
 
-    // Prevent closing when clicking inside the dropdown
-    providerDropdown.addEventListener("click", (e) => {
-        e.stopPropagation();
-    });
+        if (typeof window.__setEditorialJumpTarget === 'function') {
+            window.__setEditorialJumpTarget(sectionId, Boolean(opts.immediate));
+        }
 
-    // Send redirects
-    const providerOpts = providerDropdown.querySelectorAll(".provider-opt");
-    providerOpts.forEach(btn => {
-        btn.addEventListener("click", () => {
-            const provider = btn.dataset.provider;
-            const selectedFocus = selectFocus.value;
-            
-            // Construct simple brief text dynamically
-            let laneName = 'Long-Term Project Request';
-            if (currentLane === 'editing') laneName = 'Video Editing';
-            else if (currentLane === 'color') laneName = 'Color Grading';
-            else if (currentLane === 'translation') laneName = 'Subtitling & Translation';
+        if (opts.immediate) {
+            cancelDeliberateGlide();
+            setPlayheadPx(targetNeedlePx);
+            if (rulerEl && canvasWidth > 0) rulerEl.setAttribute('aria-valuenow', String(Math.round((targetNeedlePx / canvasWidth) * 100)));
+            scrollViewportToNeedle(targetNeedlePx, false, true);
+            return;
+        }
 
-            const focusLabel = currentLane === 'longterm' ? 'Collaboration Window' : 'Specific Service Focus';
-            const projectBrief = `Hello Islam,
-
-I am visiting your portfolio and I would like to request a project with you.
-
-Service Category: ${laneName}
-${focusLabel}: ${selectedFocus}
-
-Please get in touch with me to discuss the details, scope, and pricing of the project.
-
-Thank you!`;
-            
-            const emailRecipient = "em99ve@gmail.com";
-            const emailSubject = encodeURIComponent(`Project Inquiry: ${selectedFocus}`);
-            const emailBody = encodeURIComponent(projectBrief);
-
-            if (provider === "copy") {
-                const fullText = `Request: ${selectedFocus}\n\nBrief:\n${projectBrief}`;
-                navigator.clipboard.writeText(fullText).then(() => {
-                    copyMsg.classList.add("show");
-                    setTimeout(() => {
-                        copyMsg.classList.remove("show");
-                    }, 2500);
-                });
-                providerDropdown.classList.remove("show");
+        deliberateTargetIdx = targetIdx;
+        deliberateTargetY = anchors[targetIdx];
+        deliberateStartTime = performance.now();
+        deliberateUntil = deliberateStartTime + (opts.isHistory ? 1900 : 1200);
+        clearTimeout(glideTimer);
+        if (needleEl) {
+            needleEl.classList.add('is-cut-gliding');
+            setPlayheadPx(targetNeedlePx);
+        }
+        if (rulerEl && canvasWidth > 0) {
+            rulerEl.setAttribute('aria-valuenow', String(Math.round((targetNeedlePx / canvasWidth) * 100)));
+        }
+        scrollViewportToNeedle(targetNeedlePx, true, true);
+        const firstHopMs = opts.isHistory ? 450 : 420;
+        const stepGlideSettle = () => {
+            if (deliberateTargetIdx < 0) return;
+            const curY = window.scrollY || window.pageYOffset || 0;
+            const now = performance.now();
+            if (Math.abs(curY - deliberateTargetY) <= 24 || now >= deliberateUntil) {
+                cancelDeliberateGlide();
+                update();
                 return;
             }
+            glideTimer = setTimeout(stepGlideSettle, Math.min(220, Math.max(60, Math.ceil(deliberateUntil - now))));
+        };
+        glideTimer = setTimeout(stepGlideSettle, firstHopMs);
+    };
 
-            let mailUrl = "";
-            if (provider === "gmail") {
-                mailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${emailRecipient}&su=${emailSubject}&body=${emailBody}`;
-            } else if (provider === "outlook") {
-                mailUrl = `https://outlook.live.com/default.aspx?rru=compose&to=${emailRecipient}&subject=${emailSubject}&body=${emailBody}`;
+    const syncClipProportions = () => {
+        if (!sections.length) return;
+        const compactMobileTimeline = window.matchMedia('(max-width: 767px)').matches;
+        const mobileWeights = [0, 1, 1, 0, 0, 1, 1];
+        const mobilePrimarySections = new Set(['experience-edit', 'selected-work', 'about', 'contact']);
+        clips.forEach((clip) => {
+            const primaryMobileLink = mobilePrimarySections.has(clip.getAttribute('data-section'));
+            if (compactMobileTimeline && !primaryMobileLink) {
+                clip.setAttribute('aria-hidden', 'true');
+                clip.setAttribute('tabindex', '-1');
             } else {
-                // Default System mail client
-                mailUrl = `mailto:${emailRecipient}?subject=${emailSubject}&body=${emailBody}`;
-            }
-
-            window.open(mailUrl, "_blank");
-            providerDropdown.classList.remove("show");
-        });
-    });
-
-    // Ready for user category selection
-}
-
-// --- 10. Before/After Portrait Image Slider ---
-function initPortraitSlider() {
-    const slider = document.getElementById("portraitSlider");
-    if (!slider) return;
-
-    const side = document.querySelector(".hero-portrait-side");
-    const trackTarget = side || slider;
-
-    function updateSliderWidth() {
-        const width = slider.offsetWidth;
-        slider.style.setProperty('--slider-width', `${width}px`);
-    }
-
-    // Set initial width
-    updateSliderWidth();
-
-    // Listen to resize
-    window.addEventListener("resize", updateSliderWidth);
-
-    let isHovered = false;
-    let targetPos = 50;
-    let currentPos = 50;
-    let time = 0;
-
-    // Mouse move logic on the larger column container
-    trackTarget.addEventListener("mousemove", (e) => {
-        isHovered = true;
-        const rect = slider.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const percent = (x / rect.width) * 100;
-        targetPos = Math.max(0, Math.min(100, percent));
-    });
-
-    trackTarget.addEventListener("mouseleave", () => {
-        isHovered = false;
-        // Resume time smoothly from the current split position
-        const val = (currentPos - 50) / 22;
-        time = Math.asin(Math.max(-1, Math.min(1, val)));
-    });
-
-    // Touch support for mobile devices
-    trackTarget.addEventListener("touchmove", (e) => {
-        if (e.touches.length > 0) {
-            isHovered = true;
-            const rect = slider.getBoundingClientRect();
-            const x = e.touches[0].clientX - rect.left;
-            const percent = (x / rect.width) * 100;
-            targetPos = Math.max(0, Math.min(100, percent));
-        }
-    }, { passive: true });
-
-    trackTarget.addEventListener("touchend", () => {
-        isHovered = false;
-        const val = (currentPos - 50) / 22;
-        time = Math.asin(Math.max(-1, Math.min(1, val)));
-    });
-
-    // Smooth animation loop using requestAnimationFrame
-    function animate() {
-        if (!isHovered) {
-            time += 0.012; // slow breathing speed
-            targetPos = 50 + 22 * Math.sin(time);
-        }
-
-        const easeFactor = isHovered ? 0.25 : 0.04;
-        currentPos += (targetPos - currentPos) * easeFactor;
-
-        slider.style.setProperty('--slider-pos', `${currentPos}%`);
-        requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-}
-
-// --- 11. Scroll Reveal Animations (Intersection Observer & Dynamic Stagger) ---
-function initScrollReveal() {
-    // 1. Tag all static elements for reveal
-    const staticElements = document.querySelectorAll(
-        ".section-label, .section-title, .about-header-grid, .portfolio-header, " +
-        ".request-tool-wrapper, .skills-marquee, .carousel-container, .contact-card"
-    );
-    staticElements.forEach(el => el.classList.add("reveal"));
-
-    // 2. Tag and stagger grid children
-    const grids = [
-        { selector: ".core-pillars", delay: 0.08 },
-        { selector: ".about-cards-grid", delay: 0.12 },
-        { selector: ".process-grid", delay: 0.08 },
-        { selector: ".contact-links", delay: 0.1 }
-    ];
-
-    grids.forEach(g => {
-        const container = document.querySelector(g.selector);
-        if (container) {
-            Array.from(container.children).forEach((child, idx) => {
-                child.classList.add("reveal");
-                child.style.transitionDelay = `${idx * g.delay}s`;
-            });
-        }
-    });
-
-    // 3. Tag and stagger Hero elements (so they slide up beautifully on page entry)
-    const heroPortrait = document.querySelector(".hero-portrait-side");
-    if (heroPortrait) {
-        heroPortrait.classList.add("reveal");
-        heroPortrait.style.transitionDelay = "0.3s";
-    }
-
-    const heroContent = document.querySelector(".hero-content");
-    if (heroContent) {
-        Array.from(heroContent.children).forEach((child, idx) => {
-            child.classList.add("reveal");
-            child.style.transitionDelay = `${0.35 + idx * 0.08}s`;
-        });
-    }
-
-    // 4. Create Intersection Observer
-    const revealElements = document.querySelectorAll(".reveal");
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("revealed");
-                // Remove observer to avoid running animations repeatedly on scroll
-                observer.unobserve(entry.target);
+                clip.removeAttribute('aria-hidden');
+                clip.removeAttribute('tabindex');
             }
         });
-    }, {
-        root: null,
-        threshold: 0.05, // Trigger as soon as 5% of element is in view
-        rootMargin: "0px 0px -40px 0px" // Trigger slightly before it enters the viewport
-    });
+        const heights = sections.map((sec) => (sec ? Math.max(320, sec.offsetHeight) : 640));
+        const avgH = heights.reduce((acc, h) => acc + h, 0) / heights.length;
+        const cols = heights.map((h, idx) => {
+            const weight = compactMobileTimeline
+                ? (mobileWeights[idx] ?? 0)
+                : Math.max(0.95, Math.min(1.58, Math.pow(h / Math.max(1, avgH), 0.36)));
+            const wStr = weight.toFixed(3);
+            if (clipSlots[idx]) clipSlots[idx].style.setProperty('--clip-weight', wStr);
+            if (rulerSegs[idx]) rulerSegs[idx].style.setProperty('--clip-weight', wStr);
+            return `${wStr}fr`;
+        });
+        if (railEl) railEl.style.setProperty('--nle-cols', cols.join(' '));
+    };
 
-    revealElements.forEach(el => {
-        observer.observe(el);
-    });
+    const update = () => {
+        ticking = false;
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        if (navEl) navEl.classList.toggle('is-scrolled', scrollY > 36);
 
-    // 5. Clapperboard scroll follower and timeline reveal
-    const processTimeline = document.getElementById("processTimeline");
-    const clapperboard = document.getElementById("clapperboard");
-    
-    if (processTimeline && clapperboard) {
-        // Cache layout measurements to avoid layout thrashing (forces synchronous layout reflow) in 60fps loop
-        let cachedTimelineTop = 0;
-        let cachedTimelineHeight = 0;
-        let cachedTimelineWidth = 0;
-        let cachedTimelineLeft = 0;
-        let cachedBadgeY = 0;
-        let cachedBadgeX = 0;
-        let cachedRequestToolWidth = 0;
-        let cachedRequestToolCenterX = 0;
-        let cachedRequestToolCenterY = 0;
-        let cachedDocHeight = 0;
-        
-        function cacheLayoutDimensions() {
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const winW = window.innerWidth;
-            
-            if (processTimeline) {
-                const rect = processTimeline.getBoundingClientRect();
-                cachedTimelineTop = rect.top + scrollTop;
-                cachedTimelineHeight = rect.height;
-                cachedTimelineWidth = rect.width;
-                cachedTimelineLeft = rect.left;
-            }
-            
-            const badge = document.getElementById("requestBadgeBtn");
-            if (badge) {
-                const badgeRect = badge.getBoundingClientRect();
-                cachedBadgeY = badgeRect.top + scrollTop + badgeRect.height * 0.5;
-                cachedBadgeX = badgeRect.left + badgeRect.width * 0.5;
-            } else {
-                cachedBadgeY = cachedTimelineTop + cachedTimelineHeight + 250;
-                cachedBadgeX = winW * 0.5;
-            }
+        if (!clips.length) return;
+        const navHeight = syncHeaderMetrics();
+        const probeY = scrollY + navHeight + Math.min(200, window.innerHeight * 0.24);
+        const anchors = computeAnchors(scrollY, maxScroll);
+        const count = clips.length;
 
-            const requestToolEl = document.getElementById("requestTool");
-            if (requestToolEl) {
-                // Use offsetWidth to get unscaled true layout width
-                cachedRequestToolWidth = requestToolEl.offsetWidth;
-                
-                // Calculate scale-invariant center coordinates
-                const rect = requestToolEl.getBoundingClientRect();
-                cachedRequestToolCenterX = rect.left + rect.width * 0.5;
-                cachedRequestToolCenterY = rect.top + rect.height * 0.5 + scrollTop;
-            }
-            
-            cachedDocHeight = document.documentElement.scrollHeight;
-        }
-        
-        // Run cache layout immediately
-        cacheLayoutDimensions();
-        
-        // Update cache on image load or full content load to ensure final positions are correct
-        window.addEventListener("load", cacheLayoutDimensions);
-        
-        function updateClapperboard() {
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const winH = window.innerHeight;
-            const winW = window.innerWidth;
-            
-            // Get elapsed time in seconds for active floating animation
-            const time = performance.now() * 0.001;
-            
-            // Set base vertical position always centered in the viewport
-            const targetY = scrollTop + winH * 0.5;
-            
-            // Define global key points in actual pixel coordinates using cached layout boundaries
-            const keyPoints = [
-                { y: 0, x: winW * 0.5 },                                              // Top center
-                { y: cachedTimelineTop * 0.3, x: winW * 0.62 },                       // Hero right (Narrower)
-                { y: cachedTimelineTop * 0.6, x: winW * 0.38 },                       // About left (Narrower)
-                { y: cachedTimelineTop * 0.85, x: winW * 0.62 },                      // Work right (Narrower)
-                
-                // Process Section (Aligned with cards)
-                { y: cachedTimelineTop, x: cachedTimelineLeft + cachedTimelineWidth * 0.5 },            // Enter timeline (center)
-                { y: cachedTimelineTop + cachedTimelineHeight * 0.125, x: cachedTimelineLeft + cachedTimelineWidth * 0.22 }, // Step 1
-                { y: cachedTimelineTop + cachedTimelineHeight * 0.375, x: cachedTimelineLeft + cachedTimelineWidth * 0.78 }, // Step 2
-                { y: cachedTimelineTop + cachedTimelineHeight * 0.625, x: cachedTimelineLeft + cachedTimelineWidth * 0.22 }, // Step 3
-                { y: cachedTimelineTop + cachedTimelineHeight * 0.875, x: cachedTimelineLeft + cachedTimelineWidth * 0.78 }, // Step 4
-                { y: cachedTimelineTop + cachedTimelineHeight, x: cachedTimelineLeft + cachedTimelineWidth * 0.5 },          // Exit timeline (center)
-                
-                // Make a Request Badge (Interactive click)
-                { y: cachedBadgeY, x: cachedBadgeX },
-                
-                // Contact & Footer
-                { y: cachedTimelineTop + cachedTimelineHeight + (cachedDocHeight - cachedTimelineTop - cachedTimelineHeight) * 0.75, x: winW * 0.5 },
-                { y: cachedDocHeight, x: winW * 0.5 }                                 // End center
-            ];
-            
-            // Find current segment in keyPoints
-            const yVal = Math.max(0, Math.min(keyPoints[keyPoints.length - 1].y, targetY));
-            let i = 0;
-            for (i = 0; i < keyPoints.length - 1; i++) {
-                if (yVal >= keyPoints[i].y && yVal <= keyPoints[i + 1].y) {
+        let spanIdx = 0;
+        let progInSpan = 0;
+        if (scrollY >= maxScroll - 3) {
+            spanIdx = count - 1;
+            progInSpan = 1;
+        } else {
+            for (let i = 0; i < count; i += 1) {
+                const startY = anchors[i];
+                const endY = i < count - 1 ? anchors[i + 1] : maxScroll;
+                if (scrollY < endY || i === count - 1) {
+                    spanIdx = i;
+                    const span = Math.max(1, endY - startY);
+                    progInSpan = Math.max(0, Math.min(1, (scrollY - startY) / span));
                     break;
                 }
             }
-            
-            const p1 = keyPoints[i];
-            const p2 = keyPoints[i + 1];
-            
-            // Calculate progress inside the segment
-            const t = (yVal - p1.y) / (p2.y - p1.y);
-            const smoothT = t * t * (3 - 2 * t); // Smoothstep curve
-            
-            // Interpolate base X coordinate
-            const targetX = p1.x + (p2.x - p1.x) * smoothT;
-            
-            // Scale wobble orbit based on device screen width (much narrower/tighter orbit on mobile)
-            const isMobile = winW < 768;
-            const scaleFactor = isMobile ? 0.3 : 0.55; // 70% reduction on mobile, 45% reduction on desktop
-            
-            // 1. Continuous Time-Based Floating Wobble (Runs at 60fps even when stationary!)
-            const timeX = scaleFactor * (14 * Math.sin(time * 1.8) + 6 * Math.sin(time * 3.7));
-            const timeY = scaleFactor * (8 * Math.cos(time * 1.4) + 4 * Math.sin(time * 2.9));
-            const timeR = scaleFactor * (4.5 * Math.sin(time * 2.1) + 2.5 * Math.cos(time * 4.3));
-            
-            // 2. Scroll-Based Curve Wobble (adds extra drag movement as we scroll)
-            const scrollWobbleX = scaleFactor * (8 * Math.sin(targetY * 0.0022) + 4 * Math.sin(targetY * 0.0053));
-            
-            // Combine all coordinates
-            const finalX = targetX + scrollWobbleX + timeX;
-            const finalY = targetY + timeY;
-            
-            // Rotate clapperboard to align with the slope of travel + add organic tilt wobble
-            let baseTiltZ = timeR;
-            if (!isMobile) {
-                const deltaX = p2.x - p1.x;
-                const deltaY = p2.y - p1.y;
-                let tiltZ = (deltaX / deltaY) * 32; // Scale tilt based on slope steepness (max +/- 18deg)
-                tiltZ = Math.max(-18, Math.min(18, tiltZ));
-                
-                // Add minor organic rotational wobble (simulating aerodynamic drag / float)
-                const wobbleR = scaleFactor * (4 * Math.sin(targetY * 0.0028) + 2 * Math.cos(targetY * 0.0067));
-                baseTiltZ = tiltZ + wobbleR + timeR;
-            }
+        }
 
-            // Check if we are entering the PROJECT REQUEST transition zone
-            const timelineEnd = cachedTimelineTop + cachedTimelineHeight;
-            const transitionStart = timelineEnd - 180;
-            const transitionEnd = timelineEnd + 80;
-            
-            // Use cached center coordinates of the Request Tool panel
-            const requestToolCenterX = cachedRequestToolCenterX;
-            const requestToolCenterY = cachedRequestToolCenterY;
-            
-            // Dynamically calculate scale factor so the clapperboard becomes EXACTLY as big as the panel
-            const clapperBaseWidth = isMobile ? 34 : 44;
-            const targetMaxScale = cachedRequestToolWidth / clapperBaseWidth;
-            
-            // Declare clapperOpacity as a window-level or loop-level variable to be used later
-            window.currentClapperOpacity = 0.75;
-            const requestTool = document.getElementById("requestTool");
-            
-            if (targetY >= transitionStart && targetY <= transitionEnd) {
-                const progress = (targetY - transitionStart) / (transitionEnd - transitionStart); // 0 to 1
-                
-                // 1. Scale up to EXACTLY targetMaxScale (matching requestTool panel dimensions)
-                const animScale = 1.0 + ((targetMaxScale - 1.0) * progress);
-                
-                // 2. Rotate a full 360-degree spin + base tilt
-                const animRotation = baseTiltZ + (360 * progress);
-                
-                // 3. Morph coordinate to fly directly into the center of the requestTool panel
-                const animX = finalX + (requestToolCenterX - finalX) * progress;
-                const animY = finalY + (requestToolCenterY - finalY) * progress;
-                
-                clapperboard.style.left = `${animX}px`;
-                clapperboard.style.top = `${animY}px`;
-                clapperboard.style.transform = `translate(-50%, -50%) scale(${animScale}) rotate(${animRotation}deg)`;
-                clapperboard.style.zIndex = "-1"; // Keep behind content
-                
-                // 4. Hide panel content until clapperboard reaches perfect sizing at >= 96% progress
-                if (progress >= 0.96) {
-                    window.currentClapperOpacity = 0; // Seamless hand-off
-                    if (requestTool) requestTool.classList.add("content-ready");
-                } else {
-                    window.currentClapperOpacity = 0.75;
-                    if (requestTool) requestTool.classList.remove("content-ready");
-                }
-            } else if (targetY > transitionEnd) {
-                window.currentClapperOpacity = 0;
-                if (requestTool) requestTool.classList.add("content-ready");
-                clapperboard.style.left = `${finalX}px`;
-                clapperboard.style.top = `${finalY}px`;
-                clapperboard.style.transform = `translate(-50%, -50%) rotate(${baseTiltZ}deg)`;
-                clapperboard.style.zIndex = "-1";
+        const canvasWidth = trackCanvasEl ? trackCanvasEl.offsetWidth : 0;
+        if (deliberateTargetIdx >= 0) {
+            const now = performance.now();
+            const arrived = Math.abs(scrollY - deliberateTargetY) <= 24;
+            if ((now - deliberateStartTime >= 380 && arrived) || now >= deliberateUntil) {
+                cancelDeliberateGlide();
             } else {
-                // Normal floating behavior
-                if (requestTool) requestTool.classList.remove("content-ready");
-                clapperboard.style.left = `${finalX}px`;
-                clapperboard.style.top = `${finalY}px`;
-                clapperboard.style.transform = `translate(-50%, -50%) rotate(${baseTiltZ}deg)`;
-                clapperboard.style.zIndex = "-1";
-            }
-            
-            // Handle local timeline events (SVG fade, clacking, card reveal)
-            const inTimeline = (targetY >= cachedTimelineTop && targetY <= cachedTimelineTop + cachedTimelineHeight);
-            if (inTimeline) {
-                const localProgress = (targetY - cachedTimelineTop) / cachedTimelineHeight;
-                
-                // Show SVG path inside timeline section
-                const timelineSvg = processTimeline.querySelector(".timeline-svg");
-                if (timelineSvg) {
-                    let svgOpacity = 1;
-                    if (localProgress < 0.1) {
-                        svgOpacity = localProgress / 0.1;
-                    } else if (localProgress > 0.9) {
-                        svgOpacity = (1 - localProgress) / 0.1;
-                    }
-                    timelineSvg.style.opacity = svgOpacity.toString();
-                    timelineSvg.style.transition = "opacity 0.25s ease-out";
-                }
-                
-                // Trigger clack snap-down animation when clapperboard passes step levels
-                const stepThresholds = [0.125, 0.375, 0.625, 0.875];
-                stepThresholds.forEach(t => {
-                    const diff = Math.abs(localProgress - t);
-                    if (diff < 0.018) {
-                        if (!clapperboard.dataset.lastClack || Math.abs(parseFloat(clapperboard.dataset.lastClack) - t) > 0.05) {
-                            clapperboard.classList.add("clacking");
-                            if (!isMobile) {
-                                playClackSound();
-                            }
-                            setTimeout(() => {
-                                clapperboard.classList.remove("clacking");
-                            }, 280);
-                            clapperboard.dataset.lastClack = t.toString();
-                        }
-                    }
-                });
-                
-                // Reveal cards and light up nodes as clapperboard passes them
-                const items = processTimeline.querySelectorAll(".timeline-item");
-                items.forEach((item, idx) => {
-                    const targetCenter = 0.125 + idx * 0.25;
-                    
-                    if (localProgress >= targetCenter - 0.08) {
-                        item.classList.add("revealed");
-                    }
-                    
-                    const distance = Math.abs(localProgress - targetCenter);
-                    if (distance <= 0.12) {
-                        item.classList.add("active-passing");
-                    } else {
-                        item.classList.remove("active-passing");
-                    }
-                });
-            } else {
-                // Remove active-passing classes if outside timeline
-                const items = processTimeline.querySelectorAll(".timeline-item");
-                items.forEach(item => item.classList.remove("active-passing"));
-                
-                // Hide SVG path inside timeline section when clapperboard is not there
-                const timelineSvg = processTimeline.querySelector(".timeline-svg");
-                if (timelineSvg) {
-                    timelineSvg.style.opacity = "0";
-                }
-            }
-            
-            const badgeElement = document.getElementById("requestBadgeBtn");
-            
-            if (badgeElement) {
-                const distanceToBadge = Math.abs(targetY - cachedBadgeY);
-                if (distanceToBadge < 80) {
-                    badgeElement.classList.add("glow-active");
-                } else {
-                    badgeElement.classList.remove("glow-active");
-                }
-                
-                // Trigger dynamic clack snap on the giant clapperboard when scroll Y aligns with it and panel is ready
-                if (distanceToBadge < 55 && requestTool && requestTool.classList.contains("content-ready")) {
-                    if (!requestTool.classList.contains("clacking") && !requestTool.dataset.clacked) {
-                        requestTool.classList.add("clacking");
-                        if (!isMobile) {
-                            playClackSound();
-                        }
-                        requestTool.dataset.clacked = "true";
-                        setTimeout(() => {
-                            requestTool.classList.remove("clacking");
-                        }, 280);
-                    }
-                } else if (distanceToBadge > 160 && requestTool) {
-                    requestTool.dataset.clacked = ""; // Reset clack flag when scrolled away
-                }
-            }
-            
-            // Fade out clapperboard completely at the very top (0-150px) and very bottom of the page
-            if (scrollTop <= 150 || scrollTop >= cachedDocHeight - winH - 150) {
-                clapperboard.style.opacity = "0";
-            } else {
-                clapperboard.style.opacity = window.currentClapperOpacity.toString();
+                setActiveClipState(deliberateTargetIdx, deliberateTargetIdx, deliberateTargetIdx === count - 1 && scrollY >= maxScroll - 4 ? 1 : 0);
+                return;
             }
         }
-        
-        // Global AudioContext for clack sound (initialized once)
-        const clackAudioContext = new (window.AudioContext || window.webkitAudioContext)();
 
-        // Play realistic synthesized wooden clack sound using shared AudioContext
-        function playClackSound() {
-            try {
-                // Resume context if suspended (required after user interaction on some browsers)
-                if (clackAudioContext.state === 'suspended') {
-                    clackAudioContext.resume();
+        let needlePx = 24;
+        if (canvasWidth > 0 && clipSlots[spanIdx]) {
+            const slotLeft = clipSlots[spanIdx].offsetLeft;
+            const slotW = clipSlots[spanIdx].offsetWidth;
+            needlePx = Math.max(4, Math.min(canvasWidth - 4, slotLeft + progInSpan * slotW));
+            setPlayheadPx(needlePx);
+            if (rulerEl) rulerEl.setAttribute('aria-valuenow', String(Math.round((needlePx / canvasWidth) * 100)));
+        }
+
+        // Keep active clip visible horizontally inside mobile strip WITHOUT scrolling the page vertically
+        scrollViewportToNeedle(needlePx, false);
+
+        let activeIndex = 0;
+        if (scrollY >= maxScroll - 3) {
+            activeIndex = count - 1;
+        } else {
+            for (let i = count - 1; i >= 0; i -= 1) {
+                const sec = sections[i];
+                if (!sec) continue;
+                const secTop = sec.getBoundingClientRect().top + scrollY;
+                if (secTop <= probeY) {
+                    activeIndex = i;
+                    break;
                 }
-                const ctx = clackAudioContext;
-
-                // 1. Wood body resonance oscillator sweep
-                const osc = ctx.createOscillator();
-                const gainOsc = ctx.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(1400, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.07);
-                gainOsc.gain.setValueAtTime(0.35, ctx.currentTime);
-                gainOsc.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
-                osc.connect(gainOsc);
-                gainOsc.connect(ctx.destination);
-
-                // 2. High frequency sharp click (wooden impact crackle)
-                const bufferSize = ctx.sampleRate * 0.04; // 40ms buffer
-                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = Math.random() * 2 - 1;
-                }
-                const noise = ctx.createBufferSource();
-                noise.buffer = buffer;
-
-                const filter = ctx.createBiquadFilter();
-                filter.type = "bandpass";
-                filter.frequency.setValueAtTime(1100, ctx.currentTime);
-                filter.Q.setValueAtTime(5, ctx.currentTime);
-
-                const gainNoise = ctx.createGain();
-                gainNoise.gain.setValueAtTime(0.28, ctx.currentTime);
-                gainNoise.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
-                noise.connect(filter);
-                filter.connect(gainNoise);
-                gainNoise.connect(ctx.destination);
-
-                // Fire synthesizer nodes
-                osc.start();
-                osc.stop(ctx.currentTime + 0.08);
-                noise.start();
-                noise.stop(ctx.currentTime + 0.05);
-            } catch (e) {
-                console.warn("Web Audio API blocked or not supported:", e);
             }
         }
-        
-        // Listen for global clicks to snap clapperboard closed and play click-clack sound
-        window.addEventListener("mousedown", () => {
-            let soundPlayed = false;
-            
-            const modalClap = document.getElementById("modalClapperboard");
-            const modalOpen = document.body.classList.contains("modal-open");
-            const requestTool = document.getElementById("requestTool");
-            
-            // 1. Snap modal clapperboard if open
-            if (modalOpen && modalClap) {
-                modalClap.classList.add("clacking");
-                if (!soundPlayed) {
-                    playClackSound();
-                    soundPlayed = true;
-                }
-                setTimeout(() => {
-                    modalClap.classList.remove("clacking");
-                }, 280);
+
+        setActiveClipState(activeIndex, spanIdx, progInSpan);
+    };
+
+    const scheduleUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+    };
+
+    const scrollFromRulerX = (clientX) => {
+        if (!trackCanvasEl || !clipSlots.length) return;
+        cancelDeliberateGlide();
+        const rect = trackCanvasEl.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const anchors = computeAnchors(scrollY, maxScroll);
+        const count = clipSlots.length;
+
+        let targetIdx = count - 1;
+        let frac = 0;
+        for (let i = 0; i < count; i += 1) {
+            const left = clipSlots[i].offsetLeft;
+            const width = Math.max(1, clipSlots[i].offsetWidth);
+            if (x <= left + width || i === count - 1) {
+                targetIdx = i;
+                frac = Math.max(0, Math.min(1, (x - left) / width));
+                break;
             }
-            
-            // 2. Snap giant clapperboard request tool wrapper
-            if (requestTool) {
-                requestTool.classList.add("clacking");
-                if (!soundPlayed) {
-                    playClackSound();
-                    soundPlayed = true;
-                }
-                setTimeout(() => {
-                    requestTool.classList.remove("clacking");
-                }, 280);
-            }
-            
-            // 3. Snap global background clapperboard
-            if (clapperboard && clapperboard.style.opacity !== "0") {
-                clapperboard.classList.add("clacking");
-                if (!soundPlayed) {
-                    playClackSound();
-                    soundPlayed = true;
-                }
-                setTimeout(() => {
-                    clapperboard.classList.remove("clacking");
-                }, 280);
-            }
+        }
+        const startY = anchors[targetIdx];
+        const endY = targetIdx < count - 1 ? anchors[targetIdx + 1] : maxScroll;
+        const targetY = Math.max(0, Math.min(maxScroll, startY + frac * (endY - startY)));
+        window.scrollTo({ top: targetY, behavior: 'instant' });
+        update();
+    };
+
+    if (rulerEl) {
+        let activePointerId = null;
+        rulerEl.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            cancelDeliberateGlide();
+            isRulerScrubbing = true;
+            if (typeof window.__setEditorialScrubbing === 'function') window.__setEditorialScrubbing(true);
+            activePointerId = e.pointerId;
+            try { rulerEl.setPointerCapture(e.pointerId); } catch (_) {}
+            scrollFromRulerX(e.clientX);
         });
-        
-        // Continuous requestAnimationFrame loop to update clapperboard floating & scrolling at 60fps
-        function tickClapperboard() {
-            updateClapperboard();
-            requestAnimationFrame(tickClapperboard);
-        }
-        requestAnimationFrame(tickClapperboard);
-        
-        window.addEventListener("resize", () => {
-            cacheLayoutDimensions();
-            updateClapperboard();
+        rulerEl.addEventListener('pointermove', (e) => {
+            if (!isRulerScrubbing || e.pointerId !== activePointerId) return;
+            scrollFromRulerX(e.clientX);
+        });
+        const endScrub = (e) => {
+            if (!isRulerScrubbing || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+            isRulerScrubbing = false;
+            if (typeof window.__setEditorialScrubbing === 'function') window.__setEditorialScrubbing(false);
+            try { rulerEl.releasePointerCapture(e.pointerId); } catch (_) {}
+            activePointerId = null;
+        };
+        rulerEl.addEventListener('pointerup', endScrub);
+        rulerEl.addEventListener('pointercancel', endScrub);
+        rulerEl.addEventListener('keydown', (e) => {
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const cur = window.scrollY || window.pageYOffset || 0;
+            const step = Math.max(120, Math.round(maxScroll * 0.06));
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                cancelDeliberateGlide();
+                window.scrollTo({ top: Math.min(maxScroll, cur + step), behavior: 'instant' });
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                cancelDeliberateGlide();
+                window.scrollTo({ top: Math.max(0, cur - step), behavior: 'instant' });
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                cancelDeliberateGlide();
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                cancelDeliberateGlide();
+                window.scrollTo({ top: maxScroll, behavior: 'instant' });
+            }
         });
     }
+
+    clips.forEach((clip, idx) => {
+        clip.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const secId = clip.getAttribute('data-section');
+            if (secId && typeof window.triggerDeliberateCutFeedback === 'function') {
+                window.triggerDeliberateCutFeedback(secId, clip);
+            }
+        });
+        clip.addEventListener('keydown', (e) => {
+            if (e.key === ' ') {
+                e.preventDefault();
+                clip.click();
+                return;
+            }
+            let targetIdx = null;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                targetIdx = Math.min(clips.length - 1, idx + 1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                targetIdx = Math.max(0, idx - 1);
+            } else if (e.key === 'Home') {
+                targetIdx = 0;
+            } else if (e.key === 'End') {
+                targetIdx = clips.length - 1;
+            }
+            if (targetIdx !== null) {
+                e.preventDefault();
+                clips[targetIdx].focus();
+            }
+        });
+    });
+
+    window.addEventListener('wheel', cancelDeliberateGlide, { passive: true });
+    window.addEventListener('touchstart', (e) => {
+        if (navEl && !navEl.contains(e.target)) cancelDeliberateGlide();
+    }, { passive: true });
+
+    const navCta = document.querySelector('.nav-cta-btn[href="#contact"]');
+    if (navCta) {
+        navCta.addEventListener('click', () => {
+            if (typeof window.triggerDeliberateCutFeedback === 'function') {
+                window.triggerDeliberateCutFeedback('contact', null);
+            }
+        });
+    }
+    const heroSelectedBtn = document.querySelector('#cold-open a.hairline-link-btn[href="#selected-work"]');
+    if (heroSelectedBtn) {
+        heroSelectedBtn.addEventListener('click', () => {
+            if (typeof window.triggerDeliberateCutFeedback === 'function') {
+                window.triggerDeliberateCutFeedback('selected-work', null);
+            }
+        });
+    }
+
+    syncClipProportions();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            syncClipProportions();
+            update();
+        });
+    }
+    const mainEl = document.getElementById('main-content');
+    if (mainEl && typeof window.ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => {
+            syncClipProportions();
+            scheduleUpdate();
+        });
+        ro.observe(mainEl);
+    }
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', () => {
+        syncClipProportions();
+        scheduleUpdate();
+    }, { passive: true });
+    window.addEventListener('load', () => {
+        syncClipProportions();
+        update();
+    }, { once: true });
+    let historyRestoreSeq = 0;
+    let historyScrollRaf = 0;
+    let historySettleTimer = 0;
+    const cancelHistoryScroll = () => {
+        historyRestoreSeq += 1;
+        window.cancelAnimationFrame(historyScrollRaf);
+        clearTimeout(historySettleTimer);
+        historyScrollRaf = 0;
+        historySettleTimer = 0;
+    };
+    clearHistoryScroll = cancelHistoryScroll;
+
+    window.addEventListener('wheel', cancelHistoryScroll, { passive: true });
+    window.addEventListener('pointerdown', (e) => {
+        if (navEl && !navEl.contains(e.target)) cancelHistoryScroll();
+    }, { passive: true });
+
+    const scheduleHistoryAnchorAlign = (hashId, reduced) => {
+        cancelHistoryScroll();
+        const seq = historyRestoreSeq;
+        const targetIdx = clips.findIndex((c) => c.getAttribute('data-section') === hashId);
+        if (targetIdx < 0) return;
+
+        const computeTargetY = () => {
+            const curY = window.scrollY || window.pageYOffset || 0;
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const anchors = computeAnchors(curY, maxScroll);
+            return anchors[targetIdx];
+        };
+
+        // Wait until after browser same-document history scroll restoration runs,
+        // then align to the section anchor if restoration stayed at a stale offset.
+        historyScrollRaf = window.requestAnimationFrame(() => {
+            historyScrollRaf = 0;
+            if (seq !== historyRestoreSeq) return;
+            const currentHash = (window.location.hash || '').replace(/^#/, '');
+            if (currentHash !== hashId) return;
+
+            const sampleY = window.scrollY || window.pageYOffset || 0;
+            const targetY = computeTargetY();
+            deliberateTargetY = targetY;
+
+            if (Math.abs(sampleY - targetY) > 24) {
+                window.scrollTo({ top: targetY, behavior: reduced ? 'auto' : 'smooth' });
+                if (reduced) {
+                    cancelDeliberateGlide();
+                    update();
+                } else {
+                    deliberateStartTime = performance.now();
+                    deliberateUntil = deliberateStartTime + 1900;
+                }
+            }
+
+            historySettleTimer = window.setTimeout(() => {
+                historySettleTimer = 0;
+                if (seq !== historyRestoreSeq) return;
+                const liveHash = (window.location.hash || '').replace(/^#/, '');
+                if (liveHash !== hashId) return;
+
+                const curY2 = window.scrollY || window.pageYOffset || 0;
+                const targetY2 = computeTargetY();
+                const distBefore = Math.abs(targetY - sampleY);
+                const distNow = Math.abs(targetY2 - curY2);
+                deliberateTargetY = targetY2;
+
+                if (distNow > 24 && distNow >= distBefore - 8) {
+                    window.scrollTo({ top: targetY2, behavior: reduced ? 'auto' : 'smooth' });
+                    if (reduced) {
+                        cancelDeliberateGlide();
+                        update();
+                    } else {
+                        deliberateStartTime = performance.now();
+                        deliberateUntil = deliberateStartTime + 1900;
+                    }
+                }
+            }, 75);
+        });
+    };
+
+    const handleHistoryRestore = (fromHashChange = false) => {
+        const hashId = (window.location.hash || '').replace(/^#/, '');
+        const isKnownSection = Boolean(hashId && sections.some((s) => s && s.id === hashId));
+        if (isKnownSection) {
+            const targetIdx = clips.findIndex((c) => c.getAttribute('data-section') === hashId);
+            if (fromHashChange && targetIdx >= 0 && deliberateTargetIdx === targetIdx) return;
+            const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            window.activateTimelineCutTarget(hashId, { immediate: reduced, isHistory: true });
+            scheduleHistoryAnchorAlign(hashId, reduced);
+            return;
+        }
+        cancelHistoryScroll();
+        cancelDeliberateGlide();
+        update();
+    };
+
+    window.addEventListener('hashchange', () => handleHistoryRestore(true), { passive: true });
+    window.addEventListener('popstate', () => handleHistoryRestore(false), { passive: true });
+    update();
 }
 
+/* ==========================================================================
+   3A. HERO APERTURE MOTION (#cold-open)
+   ========================================================================== */
+function initEditedSequenceHero() {
+    const heroSection = document.getElementById('cold-open');
+    const teaserVideo = document.getElementById('heroTeaserVideo');
+    const watchBtn = document.getElementById('coldOpenWatchBtn');
+    const motionBtn = document.getElementById('heroToggleMotionBtn');
+    const motionLabel = document.getElementById('heroToggleLabel');
+    const chapterCues = document.querySelectorAll('.hero-chapter-cue[data-reel-chapter]');
 
+    const reducedMotion = () =>
+        Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const isSaveData = () => {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        return Boolean(conn && conn.saveData);
+    };
+
+    let manualPaused = false;
+    let ambientSuppressed = false;
+    let heroInView = true;
+    let teaserLoaded = false;
+
+    const syncMotionButton = (playing) => {
+        if (motionBtn) motionBtn.setAttribute('aria-pressed', manualPaused ? 'true' : 'false');
+        if (motionLabel) {
+            motionLabel.textContent = (manualPaused || reducedMotion() || isSaveData())
+                ? 'Play Reel'
+                : (playing ? 'Pause Reel' : 'Play Reel');
+        }
+    };
+
+    const syncAmbientPlayback = () => {
+        if (!teaserVideo) return;
+        const allowPlay = !reducedMotion() && !isSaveData() && !manualPaused && !ambientSuppressed && heroInView;
+        if (!allowPlay) {
+            try { teaserVideo.pause(); } catch (_) {}
+            teaserVideo.classList.remove('is-playing');
+            syncMotionButton(false);
+            return;
+        }
+        if (!teaserLoaded) {
+            const isMob = window.innerWidth <= 767;
+            const chosenSrc = isMob
+                ? (teaserVideo.getAttribute('data-src-mobile') || teaserVideo.getAttribute('data-src-desktop'))
+                : teaserVideo.getAttribute('data-src-desktop');
+            if (chosenSrc) {
+                teaserVideo.src = chosenSrc;
+                teaserVideo.load();
+                teaserLoaded = true;
+            }
+        }
+        const p = teaserVideo.play();
+        if (p && typeof p.then === 'function') {
+            p.then(() => {
+                teaserVideo.classList.add('is-playing');
+                syncMotionButton(true);
+            }).catch(() => syncMotionButton(false));
+        }
+    };
+
+    window.setHeroAmbientSuppressed = (flag) => {
+        ambientSuppressed = Boolean(flag);
+        syncAmbientPlayback();
+    };
+
+    if (teaserVideo && heroSection) {
+        if (typeof window.IntersectionObserver === 'function') {
+            const obs = new IntersectionObserver((entries) => {
+                heroInView = Boolean(entries[0] && entries[0].isIntersecting);
+                syncAmbientPlayback();
+            }, { threshold: 0.1 });
+            obs.observe(heroSection);
+        }
+        if (!reducedMotion() && !isSaveData()) {
+            setTimeout(syncAmbientPlayback, 320);
+        } else {
+            syncMotionButton(false);
+        }
+    }
+
+    if (motionBtn) {
+        motionBtn.addEventListener('click', () => {
+            manualPaused = !manualPaused;
+            syncAmbientPlayback();
+        });
+    }
+
+    if (watchBtn) {
+        watchBtn.addEventListener('click', () => {
+            if (typeof window.openMasterShowreelModal === 'function') {
+                window.openMasterShowreelModal(watchBtn, 0);
+            }
+        });
+    }
+
+    chapterCues.forEach((cue) => {
+        cue.addEventListener('mouseenter', () => {
+            chapterCues.forEach((c) => c.classList.toggle('is-active', c === cue));
+        });
+        cue.addEventListener('click', () => {
+            chapterCues.forEach((c) => c.classList.toggle('is-active', c === cue));
+            const seekSec = Number(cue.getAttribute('data-reel-chapter') || '0');
+            if (typeof window.openMasterShowreelModal === 'function') {
+                window.openMasterShowreelModal(cue, seekSec);
+            }
+        });
+    });
+}
+
+/* ==========================================================================
+   3B. MASTER SHOWREEL SCREENING ROOM (#showreelModal, On-Demand 25s MP4)
+   ========================================================================== */
+function initShowreelScreeningModal() {
+    const modal = document.getElementById('showreelModal');
+    const backdrop = document.getElementById('showreelBackdrop');
+    const closeBtn = document.getElementById('showreelCloseBtn');
+    const backBtn = document.getElementById('showreelCloseBackBtn');
+    const video = document.getElementById('masterShowreelVideo');
+    const playPauseBtn = document.getElementById('reelPlayPauseBtn');
+    const playPauseLabel = document.getElementById('reelPlayPauseLabel');
+    const restartBtn = document.getElementById('reelRestartBtn');
+    const scrubRange = document.getElementById('reelScrubRange');
+    const tcEl = document.getElementById('reelTimecode');
+    const exploreBtn = document.getElementById('reelExploreBtn');
+    const actBtns = document.querySelectorAll('.reel-act-chip[data-seek]');
+    const creditsToggleBtn = document.getElementById('reelCreditsToggleBtn');
+    const creditsDrawer = document.getElementById('showreelCreditsDrawer');
+    const creditsGrid = document.getElementById('showreelCreditsGrid');
+    const endBar = document.getElementById('showreelEndBar');
+    const endFilmsBtn = document.getElementById('reelEndFilmsBtn');
+    const endStartBtn = document.getElementById('reelEndStartBtn');
+
+    if (!modal || !video) return;
+
+    const featuredIds = [
+        { id: 6, beat: '00:00 · 01 Cold Open' },
+        { id: 2, beat: '00:04 · 02 Eyeline' },
+        { id: 5, beat: '00:06 · 03 Tension' },
+        { id: 3, beat: '00:08 · 04 Lift' },
+        { id: 9, beat: '00:11 · 05 Gold Glass' },
+        { id: 10, beat: '00:14 · 06 Hospitality' },
+        { id: 32, beat: '00:16 · 07 Live Stage' },
+        { id: 25, beat: '00:18 · 08 EN/AR 9:16' },
+        { id: 33, beat: '00:19 · 09 Celebration' }
+    ];
+
+    let returnFocusEl = null;
+    let isSeeking = false;
+
+    const formatTc = (sec) => {
+        const s = Math.max(0, Number(sec) || 0);
+        const whole = Math.floor(s);
+        const tenth = Math.floor((s - whole) * 10);
+        const mm = String(Math.floor(whole / 60)).padStart(2, '0');
+        const ss = String(whole % 60).padStart(2, '0');
+        return `${mm}:${ss}.${tenth}`;
+    };
+
+    const syncTransportUi = () => {
+        const cur = video.currentTime || 0;
+        const dur = (Number.isFinite(video.duration) && video.duration > 0) ? video.duration : 26.48;
+        const formattedCur = formatTc(cur);
+        if (tcEl) tcEl.textContent = `${formattedCur} / ${formatTc(dur)}`;
+        if (scrubRange && !isSeeking) {
+            scrubRange.value = String(Math.round((cur / dur) * 1000));
+        }
+        if (playPauseLabel) {
+            playPauseLabel.innerHTML = video.paused ? '&#9654; PLAY' : '&#10074;&#10074; PAUSE';
+        }
+        let activeSeek = 0;
+        actBtns.forEach((b) => {
+            const t = Number(b.getAttribute('data-seek') || '0');
+            if (cur >= t - 0.15) activeSeek = t;
+        });
+        actBtns.forEach((b) => {
+            b.classList.toggle('is-current', Number(b.getAttribute('data-seek')) === activeSeek);
+        });
+    };
+
+    const populateCreditsGrid = () => {
+        if (!creditsGrid || creditsGrid.children.length > 0) return;
+        featuredIds.forEach((entry) => {
+            const p = byId(entry.id);
+            if (!p) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'reel-credit-card';
+            btn.setAttribute('aria-label', `Watch source film ${getDisplayTitle(p)}`);
+            btn.innerHTML = `
+                <img src="${p.thumbnail}" alt="" width="128" height="72" loading="lazy">
+                <span>
+                    <strong>${getDisplayTitle(p)}</strong>
+                    <span>${entry.beat}</span>
+                </span>
+            `;
+            btn.addEventListener('click', () => {
+                closeShowreelModal(false);
+                if (typeof window.openPortfolioProjectModal === 'function') {
+                    window.openPortfolioProjectModal(p.id, document.getElementById('coldOpenWatchBtn'));
+                }
+            });
+            creditsGrid.appendChild(btn);
+        });
+    };
+
+    let pendingMetaSeekHandler = null;
+
+    const clearPendingMetaSeek = () => {
+        if (pendingMetaSeekHandler) {
+            video.removeEventListener('loadedmetadata', pendingMetaSeekHandler);
+            pendingMetaSeekHandler = null;
+        }
+    };
+
+    let showreelEnterRaf = null;
+    const clearShowreelEnterRaf = () => {
+        if (showreelEnterRaf) {
+            window.cancelAnimationFrame(showreelEnterRaf);
+            showreelEnterRaf = null;
+        }
+        modal.classList.remove('is-monitor-entering');
+    };
+
+    const openShowreelModal = (triggerEl = null, seekSec = 0) => {
+        returnFocusEl = triggerEl || document.activeElement;
+        clearShowreelEnterRaf();
+        if (typeof window.stopAllCutAudio === 'function') window.stopAllCutAudio();
+        populateCreditsGrid();
+        if (typeof window.setHeroAmbientSuppressed === 'function') window.setHeroAmbientSuppressed(true);
+        if (endBar) endBar.hidden = true;
+        clearPendingMetaSeek();
+
+        const targetSeek = Math.max(0, Number(seekSec) || 0);
+        const masterSrc = video.getAttribute('data-src');
+        const srcChanged = Boolean(masterSrc && video.getAttribute('src') !== masterSrc);
+        if (srcChanged) {
+            video.preload = 'auto';
+            video.src = masterSrc;
+            video.load();
+        }
+
+        const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (!reduced) modal.classList.add('is-monitor-entering');
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        document.body.style.overflow = 'hidden';
+        if (!reduced) {
+            showreelEnterRaf = window.requestAnimationFrame(() => {
+                showreelEnterRaf = window.requestAnimationFrame(() => {
+                    modal.classList.remove('is-monitor-entering');
+                    showreelEnterRaf = null;
+                });
+            });
+        }
+
+        const applySeekAndPlay = () => {
+            try { video.currentTime = targetSeek; } catch (_) {}
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => syncTransportUi());
+            syncTransportUi();
+        };
+
+        if (!srcChanged && video.readyState >= 1) {
+            applySeekAndPlay();
+        } else {
+            pendingMetaSeekHandler = () => {
+                pendingMetaSeekHandler = null;
+                applySeekAndPlay();
+            };
+            video.addEventListener('loadedmetadata', pendingMetaSeekHandler, { once: true });
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => syncTransportUi());
+            syncTransportUi();
+        }
+
+        if (closeBtn) {
+            try { closeBtn.focus({ preventScroll: true }); } catch (_) { closeBtn.focus(); }
+        }
+    };
+
+    const closeShowreelModal = (restoreFocus = true) => {
+        if (modal.getAttribute('aria-hidden') === 'true') return;
+        clearShowreelEnterRaf();
+        clearPendingMetaSeek();
+        try {
+            video.pause();
+            video.removeAttribute('src');
+            video.preload = 'none';
+            video.load();
+        } catch (_) {}
+        if (endBar) endBar.hidden = true;
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        if (creditsDrawer && creditsToggleBtn) {
+            creditsDrawer.hidden = true;
+            creditsToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (typeof window.setHeroAmbientSuppressed === 'function') window.setHeroAmbientSuppressed(false);
+        if (restoreFocus && returnFocusEl && typeof returnFocusEl.focus === 'function') {
+            try { returnFocusEl.focus({ preventScroll: true }); } catch (_) { returnFocusEl.focus(); }
+        }
+        returnFocusEl = null;
+    };
+
+    window.openMasterShowreelModal = openShowreelModal;
+
+    video.addEventListener('timeupdate', syncTransportUi);
+    video.addEventListener('loadedmetadata', syncTransportUi);
+    video.addEventListener('play', () => {
+        if (typeof window.stopAllCutAudio === 'function') window.stopAllCutAudio();
+        if (endBar) endBar.hidden = true;
+        syncTransportUi();
+    });
+    video.addEventListener('pause', syncTransportUi);
+    video.addEventListener('ended', () => {
+        if (endBar) endBar.hidden = false;
+        syncTransportUi();
+    });
+
+    if (playPauseBtn) {
+        playPauseBtn.addEventListener('click', () => {
+            if (video.paused || video.ended) {
+                if (video.ended) video.currentTime = 0;
+                const p = video.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } else {
+                video.pause();
+            }
+        });
+    }
+
+    if (restartBtn) {
+        restartBtn.addEventListener('click', () => {
+            video.currentTime = 0;
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        });
+    }
+
+    if (scrubRange) {
+        scrubRange.addEventListener('input', () => {
+            isSeeking = true;
+            const dur = (Number.isFinite(video.duration) && video.duration > 0) ? video.duration : 26.48;
+            video.currentTime = (Number(scrubRange.value) / 1000) * dur;
+            syncTransportUi();
+        });
+        scrubRange.addEventListener('change', () => {
+            isSeeking = false;
+            syncTransportUi();
+        });
+    }
+
+    actBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const t = Number(btn.getAttribute('data-seek') || '0');
+            video.currentTime = t;
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            syncTransportUi();
+        });
+    });
+
+    if (creditsToggleBtn && creditsDrawer) {
+        creditsToggleBtn.addEventListener('click', () => {
+            const next = creditsDrawer.hidden;
+            creditsDrawer.hidden = !next;
+            creditsToggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        });
+    }
+
+    if (exploreBtn) {
+        exploreBtn.addEventListener('click', () => {
+            closeShowreelModal(false);
+            if (typeof window.triggerDeliberateCutFeedback === 'function') {
+                window.triggerDeliberateCutFeedback('selected-work', null);
+            }
+            const target = document.getElementById('selected-work');
+            if (target) {
+                const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+            }
+        });
+    }
+
+    if (endFilmsBtn) {
+        endFilmsBtn.addEventListener('click', () => {
+            closeShowreelModal(false);
+            if (typeof window.triggerDeliberateCutFeedback === 'function') {
+                window.triggerDeliberateCutFeedback('selected-work', null);
+            }
+            const target = document.getElementById('selected-work');
+            if (target) {
+                const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+            }
+        });
+    }
+
+    if (endStartBtn) {
+        endStartBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeShowreelModal(false);
+            if (typeof window.triggerDeliberateCutFeedback === 'function') {
+                window.triggerDeliberateCutFeedback('contact', null);
+            }
+            const briefToggle = document.getElementById('toggleBriefDrawerBtn');
+            const drawer = document.getElementById('briefDrawer');
+            if (briefToggle && drawer && drawer.hidden) briefToggle.click();
+            const target = document.getElementById('contact');
+            if (target) {
+                const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+            }
+        });
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', () => closeShowreelModal(true));
+    if (backBtn) backBtn.addEventListener('click', () => closeShowreelModal(true));
+    if (backdrop) backdrop.addEventListener('click', () => closeShowreelModal(true));
+
+    document.addEventListener('keydown', (e) => {
+        if (modal.getAttribute('aria-hidden') !== 'false') return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeShowreelModal(true);
+        } else if (e.key === ' ') {
+            e.preventDefault();
+            if (playPauseBtn) playPauseBtn.click();
+        }
+    });
+}
+
+/* ==========================================================================
+   4. BEFORE / AFTER COLOR COMPARISON (#experience-edit)
+   ========================================================================== */
+function initColorGradeCompare() {
+    const viewport = document.getElementById('matchViewport');
+    const rangeInput = document.getElementById('matchCutRange');
+    const imgLeft = document.getElementById('matchImgLeft');
+    const imgRight = document.getElementById('matchImgRight');
+    const fgStage = document.getElementById('gradeFgStage');
+    const underlayEl = document.getElementById('gradeTransitionUnderlay');
+    const underImgLeft = document.getElementById('gradeUnderImgLeft');
+    const underImgRight = document.getElementById('gradeUnderImgRight');
+    const plateTitleEl = document.getElementById('gradePlateTitle');
+    const projTabsEl = document.getElementById('gradeProjTabs');
+    const thumbStripEl = document.getElementById('gradeThumbStrip');
+    const simNoteEl = document.getElementById('gradeSimNote');
+    if (!viewport || !rangeInput) return;
+
+    const gradeProjects = [
+        { key: 'p06', projectId: 6, label: 'The Ballet Girls', defaultPair: 'p06-02' },
+        { key: 'p02', projectId: 2, label: 'Lonely Mother', defaultPair: 'p02-01' },
+        { key: 'p10', projectId: 10, label: 'BS Hospitality', defaultPair: 'p10-02' }
+    ];
+
+    const gradePairs = [
+        {
+            id: 'p06-01', projKey: 'p06', projLabel: 'The Ballet Girls', ts: '00:14',
+            title: 'The Ballet Girls',
+            beforeSimulated: true,
+            before: 'assets/grade/p06-01-before.jpg?v=slog3',
+            after: 'assets/grade/p06-01-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p06-01.jpg?v=slog3'
+        },
+        {
+            id: 'p06-02', projKey: 'p06', projLabel: 'The Ballet Girls', ts: '00:32',
+            title: 'The Ballet Girls',
+            beforeSimulated: true,
+            before: 'assets/grade/p06-02-before.jpg?v=slog3',
+            after: 'assets/grade/p06-02-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p06-02.jpg?v=slog3'
+        },
+        {
+            id: 'p06-03', projKey: 'p06', projLabel: 'The Ballet Girls', ts: '01:54',
+            title: 'The Ballet Girls',
+            beforeSimulated: true,
+            before: 'assets/grade/p06-03-before.jpg?v=slog3',
+            after: 'assets/grade/p06-03-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p06-03.jpg?v=slog3'
+        },
+        {
+            id: 'p02-01', projKey: 'p02', projLabel: 'Lonely Mother', ts: '00:18',
+            title: 'Lonely Mother Short Film',
+            beforeSimulated: true,
+            before: 'assets/grade/p02-01-before.jpg?v=slog3',
+            after: 'assets/grade/p02-01-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p02-01.jpg?v=slog3'
+        },
+        {
+            id: 'p02-02', projKey: 'p02', projLabel: 'Lonely Mother', ts: '01:12',
+            title: 'Lonely Mother Short Film',
+            beforeSimulated: true,
+            before: 'assets/grade/p02-02-before.jpg?v=slog3',
+            after: 'assets/grade/p02-02-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p02-02.jpg?v=slog3'
+        },
+        {
+            id: 'p02-03', projKey: 'p02', projLabel: 'Lonely Mother', ts: '01:48',
+            title: 'Lonely Mother Short Film',
+            beforeSimulated: true,
+            before: 'assets/grade/p02-03-before.jpg?v=slog3',
+            after: 'assets/grade/p02-03-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p02-03.jpg?v=slog3'
+        },
+        {
+            id: 'p10-01', projKey: 'p10', projLabel: 'BS Hospitality', ts: '00:13',
+            title: 'BS Hospitality',
+            beforeSimulated: true,
+            before: 'assets/grade/p10-01-before.jpg?v=slog3',
+            after: 'assets/grade/p10-01-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p10-01.jpg?v=slog3'
+        },
+        {
+            id: 'p10-02', projKey: 'p10', projLabel: 'BS Hospitality', ts: '00:18',
+            title: 'BS Hospitality',
+            beforeSimulated: true,
+            before: 'assets/grade/p10-02-before.jpg?v=slog3',
+            after: 'assets/grade/p10-02-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p10-02.jpg?v=slog3'
+        },
+        {
+            id: 'p10-03', projKey: 'p10', projLabel: 'BS Hospitality', ts: '00:24',
+            title: 'BS Hospitality',
+            beforeSimulated: true,
+            before: 'assets/grade/p10-03-before.jpg?v=slog3',
+            after: 'assets/grade/p10-03-after.jpg?v=slog3',
+            thumb: 'assets/grade/thumbs/p10-03.jpg?v=slog3'
+        }
+    ];
+
+    let activePairId = 'p06-02';
+    let swapSeq = 0;
+    let currentSplitPct = 50;
+    let pairWipeAnim = null;
+    let pairGlideRaf = 0;
+
+    const updateSplit = (val, { exact = false } = {}) => {
+        const parsed = Number(val);
+        const clamped = Math.max(0, Math.min(100, Number.isFinite(parsed) ? (exact ? parsed : Math.round(parsed)) : 50));
+        currentSplitPct = clamped;
+        viewport.style.setProperty('--split', `${exact ? clamped.toFixed(2) : clamped}%`);
+        const roundedStr = String(Math.round(clamped));
+        if (String(rangeInput.value) !== roundedStr) {
+            rangeInput.value = roundedStr;
+        }
+    };
+
+    const DEMO_DURATION_MS = 1380;
+    const SWAP_WIPE_MS = 380;
+    const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const demoState = {
+        status: reducedMotion ? 'skipped-reduced' : 'idle',
+        startedAt: null,
+        endedAt: null,
+        durationMs: null,
+        minSplit: 50,
+        maxSplit: 50,
+        interrupted: false,
+        interruptedAtSplit: null,
+        reason: reducedMotion ? 'reduced-motion' : null
+    };
+    window.__gradeDemoState = demoState;
+    window.__gradeSwapState = { swapCount: 0, lastWipeAnimated: false };
+
+    let demoStarted = false;
+    let demoDismissed = reducedMotion;
+    let demoRafId = 0;
+    let demoObserver = null;
+    let decodePending = false;
+
+    const cancelPairMotion = () => {
+        if (pairWipeAnim) {
+            try { pairWipeAnim.cancel(); } catch (_) {}
+            pairWipeAnim = null;
+        }
+        if (pairGlideRaf) {
+            window.cancelAnimationFrame(pairGlideRaf);
+            pairGlideRaf = 0;
+        }
+        if (fgStage) fgStage.style.clipPath = '';
+        if (underlayEl) underlayEl.classList.remove('is-active');
+        viewport.classList.remove('is-wiping-pair');
+    };
+
+    const cancelSplitGlide = () => {
+        if (pairGlideRaf) {
+            window.cancelAnimationFrame(pairGlideRaf);
+            pairGlideRaf = 0;
+        }
+    };
+
+    const detachDemoWatchers = () => {
+        if (demoObserver) {
+            demoObserver.disconnect();
+            demoObserver = null;
+        }
+        window.removeEventListener('scroll', onDemoScrollCheck);
+        window.removeEventListener('resize', onDemoScrollCheck);
+    };
+
+    const cancelDemo = (reason = 'user-interact') => {
+        cancelSplitGlide();
+        if (demoRafId) {
+            window.cancelAnimationFrame(demoRafId);
+            demoRafId = 0;
+        }
+        if (demoDismissed) return;
+        demoDismissed = true;
+        detachDemoWatchers();
+        if (demoStarted && demoState.status === 'animating') {
+            demoState.status = 'interrupted';
+            demoState.interrupted = true;
+            demoState.interruptedAtSplit = Number(currentSplitPct.toFixed(2));
+            demoState.endedAt = Math.round(performance.now());
+            demoState.reason = reason;
+        } else if (!demoStarted) {
+            demoState.status = 'skipped-user';
+            demoState.reason = reason;
+        }
+    };
+
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+
+    const computeDemoSplit = (elapsedMs) => {
+        const t = Math.max(0, Math.min(1, elapsedMs / DEMO_DURATION_MS));
+        if (t < 0.25) {
+            return 50 + (14 - 50) * easeInOutCubic(t / 0.25);
+        }
+        if (t < 0.75) {
+            return 14 + (86 - 14) * easeInOutCubic((t - 0.25) / 0.5);
+        }
+        return 86 + (50 - 86) * easeInOutCubic((t - 0.75) / 0.25);
+    };
+
+    const areBothImagesReady = () => Boolean(
+        imgLeft && imgRight &&
+        imgLeft.complete && imgLeft.naturalWidth > 0 &&
+        imgRight.complete && imgRight.naturalWidth > 0
+    );
+
+    const isViewportMeaningfullyVisible = () => {
+        const rect = viewport.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return false;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+        const nav = document.getElementById('siteNav');
+        const hitPad = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--clip-hit-pad') || '0') || 0;
+        const headerBottom = nav ? Math.max(0, Math.round(nav.getBoundingClientRect().height - hitPad)) : 0;
+        const visibleTop = Math.max(rect.top, headerBottom);
+        const visibleBottom = Math.min(rect.bottom, vh);
+        return (visibleBottom - visibleTop) >= Math.min(rect.height * 0.35, 130);
+    };
+
+    const runDemoAnimation = () => {
+        if (demoDismissed || demoStarted) return;
+        if (!areBothImagesReady() || !isViewportMeaningfullyVisible()) return;
+        demoStarted = true;
+        demoState.status = 'animating';
+        const startTime = performance.now();
+        demoState.startedAt = Math.round(startTime);
+        demoState.minSplit = 50;
+        demoState.maxSplit = 50;
+        detachDemoWatchers();
+
+        const step = (now) => {
+            if (demoDismissed) return;
+            const elapsed = now - startTime;
+            if (elapsed >= DEMO_DURATION_MS) {
+                demoRafId = 0;
+                updateSplit(50);
+                demoDismissed = true;
+                demoState.status = 'completed';
+                demoState.endedAt = Math.round(now);
+                demoState.durationMs = Math.round(now - startTime);
+                return;
+            }
+            const pct = computeDemoSplit(elapsed);
+            if (pct < demoState.minSplit) demoState.minSplit = Number(pct.toFixed(2));
+            if (pct > demoState.maxSplit) demoState.maxSplit = Number(pct.toFixed(2));
+            updateSplit(pct, { exact: true });
+            demoRafId = window.requestAnimationFrame(step);
+        };
+
+        demoRafId = window.requestAnimationFrame(step);
+    };
+
+    const maybeStartDemo = () => {
+        if (demoDismissed || demoStarted || decodePending) return;
+        if (!isViewportMeaningfullyVisible() || !areBothImagesReady()) return;
+        const decodeOne = (img) => (img && typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve());
+        decodePending = true;
+        Promise.all([decodeOne(imgLeft), decodeOne(imgRight)]).then(() => {
+            decodePending = false;
+            runDemoAnimation();
+        });
+    };
+
+    function onDemoScrollCheck() {
+        maybeStartDemo();
+    }
+
+    const preloadPairImage = (src) =>
+        new Promise((resolve) => {
+            const im = new Image();
+            im.decoding = 'async';
+            const done = () => {
+                if (typeof im.decode === 'function') {
+                    im.decode().catch(() => {}).finally(() => resolve(true));
+                } else {
+                    resolve(true);
+                }
+            };
+            im.onload = done;
+            im.onerror = () => resolve(false);
+            im.src = src;
+            if (im.complete) done();
+        });
+
+    const syncSelectorUi = (pair, scrollThumb) => {
+        if (projTabsEl) {
+            projTabsEl.querySelectorAll('.grade-proj-btn').forEach((btn) => {
+                const isProj = btn.getAttribute('data-proj') === pair.projKey;
+                btn.classList.toggle('is-active', isProj);
+                btn.setAttribute('aria-selected', isProj ? 'true' : 'false');
+            });
+        }
+        if (thumbStripEl) {
+            let activeCard = null;
+            thumbStripEl.querySelectorAll('.grade-thumb-card').forEach((btn) => {
+                const matchPair = btn.getAttribute('data-pair') === pair.id;
+                const matchProj = btn.getAttribute('data-proj') === pair.projKey;
+                btn.classList.toggle('is-active', matchPair);
+                btn.classList.toggle('is-proj-group', matchProj);
+                btn.setAttribute('aria-pressed', matchPair ? 'true' : 'false');
+                if (matchPair) activeCard = btn;
+            });
+            if (scrollThumb && activeCard && thumbStripEl.scrollWidth > thumbStripEl.clientWidth + 4) {
+                const desiredLeft = Math.max(
+                    0,
+                    Math.min(
+                        thumbStripEl.scrollWidth - thumbStripEl.clientWidth,
+                        activeCard.offsetLeft - thumbStripEl.clientWidth * 0.35
+                    )
+                );
+                thumbStripEl.scrollTo({ left: desiredLeft, behavior: 'auto' });
+            }
+        }
+    };
+
+    const glideSplitToCenter = (fromSplit) => {
+        cancelSplitGlide();
+        if (Math.abs(fromSplit - 50) <= 0.5 || reducedMotion) {
+            updateSplit(50);
+            return;
+        }
+        const t0 = performance.now();
+        const tick = (now) => {
+            const p = Math.min(1, (now - t0) / SWAP_WIPE_MS);
+            if (p >= 1) {
+                pairGlideRaf = 0;
+                updateSplit(50);
+                return;
+            }
+            const next = fromSplit + (50 - fromSplit) * easeOutQuart(p);
+            updateSplit(next, { exact: true });
+            pairGlideRaf = window.requestAnimationFrame(tick);
+        };
+        pairGlideRaf = window.requestAnimationFrame(tick);
+    };
+
+    const selectGradePair = (pairId, { scrollThumb = true } = {}) => {
+        const pair = gradePairs.find((p) => p.id === pairId) || gradePairs[0];
+        if (!pair) return;
+        if (pair.id === activePairId) {
+            syncSelectorUi(pair, scrollThumb);
+            return;
+        }
+        activePairId = pair.id;
+        syncSelectorUi(pair, scrollThumb);
+
+        if (!imgLeft || !imgRight) return;
+        const reqId = ++swapSeq;
+        cancelPairMotion();
+
+        const prevBeforeSrc = imgLeft.currentSrc || imgLeft.src;
+        const prevAfterSrc = imgRight.currentSrc || imgRight.src;
+        const startSplit = currentSplitPct;
+        const canAnimateWipe = Boolean(!reducedMotion && fgStage && underlayEl && underImgLeft && underImgRight && prevBeforeSrc && prevAfterSrc && typeof fgStage.animate === 'function');
+
+        Promise.all([preloadPairImage(pair.before), preloadPairImage(pair.after)]).then(() => {
+            if (reqId !== swapSeq) return;
+            window.requestAnimationFrame(() => {
+                if (reqId !== swapSeq) return;
+
+                if (canAnimateWipe) {
+                    underImgLeft.src = prevBeforeSrc;
+                    underImgRight.src = prevAfterSrc;
+                    underlayEl.style.setProperty('--under-split', `${startSplit.toFixed(2)}%`);
+                    underlayEl.classList.add('is-active');
+                    viewport.classList.add('is-wiping-pair');
+                }
+
+                imgLeft.src = pair.before;
+                imgLeft.alt = `Before simulated log preview from ${pair.title} at ${pair.ts}`;
+                imgRight.src = pair.after;
+                imgRight.alt = `After finished grade frame from ${pair.title} at ${pair.ts}`;
+                if (plateTitleEl) {
+                    plateTitleEl.textContent = `${pair.projLabel} (${pair.ts})`;
+                }
+                if (simNoteEl) {
+                    simNoteEl.hidden = !pair.beforeSimulated;
+                }
+
+                window.__gradeSwapState.swapCount += 1;
+                window.__gradeSwapState.lastWipeAnimated = canAnimateWipe;
+
+                if (canAnimateWipe) {
+                    glideSplitToCenter(startSplit);
+                    const anim = fgStage.animate(
+                        [
+                            { clipPath: 'inset(0 100% 0 0)' },
+                            { clipPath: 'inset(0 0% 0 0)' }
+                        ],
+                        {
+                            duration: SWAP_WIPE_MS,
+                            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                            fill: 'forwards'
+                        }
+                    );
+                    pairWipeAnim = anim;
+                    const cleanupWipe = () => {
+                        if (pairWipeAnim === anim) pairWipeAnim = null;
+                        if (reqId === swapSeq) {
+                            fgStage.style.clipPath = '';
+                            underlayEl.classList.remove('is-active');
+                            viewport.classList.remove('is-wiping-pair');
+                        }
+                    };
+                    anim.onfinish = cleanupWipe;
+                    anim.oncancel = cleanupWipe;
+                } else {
+                    updateSplit(50);
+                }
+
+                maybeStartDemo();
+            });
+        });
+    };
+
+    if (projTabsEl && thumbStripEl) {
+        projTabsEl.innerHTML = gradeProjects.map((proj) => `
+            <button type="button" class="grade-proj-btn${proj.key === 'p06' ? ' is-active' : ''}" role="tab" aria-selected="${proj.key === 'p06' ? 'true' : 'false'}" data-proj="${proj.key}" data-default-pair="${proj.defaultPair}">
+                ${escapeHtml(proj.label)}
+            </button>
+        `).join('');
+
+        thumbStripEl.innerHTML = gradePairs.map((pair) => `
+            <button type="button" class="grade-thumb-card${pair.id === activePairId ? ' is-active' : ''}${pair.projKey === 'p06' ? ' is-proj-group' : ''}" data-pair="${pair.id}" data-proj="${pair.projKey}" aria-pressed="${pair.id === activePairId ? 'true' : 'false'}" aria-label="Compare ${escapeHtml(pair.title)} at ${pair.ts}">
+                <img src="${pair.thumb}" alt="${escapeHtml(pair.title)} ${pair.ts}" width="140" height="79" loading="lazy">
+                <span class="grade-thumb-meta"><span class="grade-thumb-tc">${pair.ts}</span></span>
+            </button>
+        `).join('');
+
+        projTabsEl.querySelectorAll('.grade-proj-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetPair = btn.getAttribute('data-default-pair');
+                if (targetPair) selectGradePair(targetPair, { scrollThumb: true });
+            });
+        });
+
+        thumbStripEl.querySelectorAll('.grade-thumb-card').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetPair = btn.getAttribute('data-pair');
+                if (targetPair) selectGradePair(targetPair, { scrollThumb: true });
+            });
+        });
+    }
+
+    const setSplitFromClientX = (clientX) => {
+        const rect = viewport.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = Math.round(((clientX - rect.left) / rect.width) * 100);
+        updateSplit(pct);
+    };
+
+    let dragging = false;
+    rangeInput.addEventListener('touchstart', () => {
+        cancelDemo('user-touch');
+    }, { passive: true });
+    rangeInput.addEventListener('pointerdown', (e) => {
+        cancelDemo('user-pointer');
+        dragging = true;
+        if (typeof rangeInput.setPointerCapture === 'function') {
+            try { rangeInput.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        setSplitFromClientX(e.clientX);
+    });
+    rangeInput.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        setSplitFromClientX(e.clientX);
+    });
+    const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (typeof rangeInput.releasePointerCapture === 'function') {
+            try { rangeInput.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+    };
+    rangeInput.addEventListener('pointerup', endDrag);
+    rangeInput.addEventListener('pointercancel', endDrag);
+    rangeInput.addEventListener('keydown', (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+            cancelDemo(`user-key-${e.key}`);
+        }
+    });
+    rangeInput.addEventListener('input', (e) => {
+        cancelDemo('user-input');
+        updateSplit(e.target.value);
+    });
+    rangeInput.addEventListener('change', (e) => {
+        cancelDemo('user-change');
+        updateSplit(e.target.value);
+    });
+
+    updateSplit(50);
+
+    if (!reducedMotion) {
+        if (imgLeft) imgLeft.addEventListener('load', maybeStartDemo, { passive: true });
+        if (imgRight) imgRight.addEventListener('load', maybeStartDemo, { passive: true });
+        if (typeof window.IntersectionObserver === 'function') {
+            demoObserver = new IntersectionObserver(() => {
+                maybeStartDemo();
+            }, { threshold: [0, 0.25, 0.45, 0.65] });
+            demoObserver.observe(viewport);
+        }
+        window.addEventListener('scroll', onDemoScrollCheck, { passive: true });
+        window.addEventListener('resize', onDemoScrollCheck, { passive: true });
+        window.requestAnimationFrame(maybeStartDemo);
+    }
+
+    window.__gradePairs = gradePairs;
+}
+
+/* ==========================================================================
+   7. GLOBAL DELEGATED LAUNCHER FOR [data-screen-id] TRIGGERS
+   ========================================================================== */
+function initScreenIdDelegates() {
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-screen-id]');
+        if (!trigger) return;
+        const id = Number(trigger.getAttribute('data-screen-id'));
+        if (id && window.openPortfolioProjectModal) {
+            window.openPortfolioProjectModal(id, trigger);
+        }
+    });
+}
+
+/* ==========================================================================
+   8. EDITORIAL CONTACT SHEET (#portfolio)
+   ========================================================================== */
+function initVaultArchive() {
+    const trackEl = document.getElementById('portfolio-track');
+    const filterTabs = document.getElementById('archiveFilterTabs');
+    const aspectBtns = document.querySelectorAll('.aspect-btn[data-aspect]');
+    const searchInput = document.getElementById('archiveSearchInput');
+    const resetBtn = document.getElementById('resetFiltersBtn');
+    const emptyResetBtn = document.getElementById('emptyResetBtn');
+    const emptyStateEl = document.getElementById('archiveEmptyState');
+    const moreWrap = document.getElementById('archiveMoreWrap');
+    const showMoreBtn = document.getElementById('archiveShowMoreBtn');
+    if (!trackEl) return;
+
+    const INITIAL_BATCH = 12;
+    const STEP_BATCH = 12;
+
+    let activeFilter = 'all';
+    let activeAspect = 'all';
+    let searchTerm = '';
+    let visibleLimit = INITIAL_BATCH;
+
+    const renderContactCard = (p) => {
+        const title = getDisplayTitle(p);
+        const ratioText = getAspectRatio(p);
+        return `
+            <button type="button" class="project-card" data-project-id="${p.id}" aria-label="Watch ${escapeHtml(title)}">
+                <div class="contact-frame">
+                    <img src="${escapeHtml(p.thumbnail)}" alt="${escapeHtml(title)}" loading="lazy">
+                    <span class="contact-ratio-tag">${escapeHtml(ratioText)}</span>
+                </div>
+                <div class="contact-caption">
+                    <span class="contact-title">${escapeHtml(title)}</span>
+                    <span class="contact-role">${escapeHtml(p.role)}</span>
+                </div>
+            </button>
+        `;
+    };
+
+    const getFilteredProjects = () => {
+        const term = searchTerm.trim().toLowerCase();
+        return projectsData.filter((p) => {
+            if (!matchesArchiveFilter(p, activeFilter)) return false;
+            if (activeAspect === 'landscape' && p.aspect === 'portrait') return false;
+            if (activeAspect === 'portrait' && p.aspect !== 'portrait') return false;
+            if (term) {
+                const haystack = `${p.title} ${getCategoryText(p)} ${p.role} ${getToolsText(p)} ${p.description}`.toLowerCase();
+                if (!haystack.includes(term)) return false;
+            }
+            return true;
+        });
+    };
+
+    const renderArchive = ({ appendFromCount = -1 } = {}) => {
+        const filtered = getFilteredProjects();
+        const isDirty = activeFilter !== 'all' || activeAspect !== 'all' || Boolean(searchTerm.trim());
+        if (resetBtn) resetBtn.hidden = !isDirty;
+        if (emptyStateEl) emptyStateEl.hidden = filtered.length > 0;
+
+        const visibleItems = filtered.slice(0, visibleLimit);
+        if (appendFromCount >= 0 && appendFromCount < visibleItems.length) {
+            const addedHtml = visibleItems.slice(appendFromCount).map(renderContactCard).join('');
+            trackEl.insertAdjacentHTML('beforeend', addedHtml);
+        } else {
+            trackEl.innerHTML = visibleItems.map(renderContactCard).join('');
+        }
+
+        if (moreWrap) {
+            moreWrap.hidden = visibleLimit >= filtered.length;
+        }
+    };
+
+    const resetAllFilters = () => {
+        activeFilter = 'all';
+        activeAspect = 'all';
+        searchTerm = '';
+        visibleLimit = INITIAL_BATCH;
+        if (searchInput) searchInput.value = '';
+        if (filterTabs) {
+            filterTabs.querySelectorAll('.idx-filter').forEach((btn) => {
+                const isAll = btn.getAttribute('data-filter') === 'all';
+                btn.classList.toggle('active', isAll);
+                btn.setAttribute('aria-selected', isAll ? 'true' : 'false');
+            });
+        }
+        aspectBtns.forEach((btn) => {
+            const isAll = btn.getAttribute('data-aspect') === 'all';
+            btn.classList.toggle('active', isAll);
+            btn.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+        });
+        renderArchive();
+    };
+
+    if (filterTabs) {
+        filterTabs.querySelectorAll('.idx-filter').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.getAttribute('data-filter') || 'all';
+                visibleLimit = INITIAL_BATCH;
+                filterTabs.querySelectorAll('.idx-filter').forEach((fBtn) => {
+                    const active = fBtn === btn;
+                    fBtn.classList.toggle('active', active);
+                    fBtn.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                renderArchive();
+            });
+        });
+    }
+
+    aspectBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activeAspect = btn.getAttribute('data-aspect') || 'all';
+            visibleLimit = INITIAL_BATCH;
+            aspectBtns.forEach((aBtn) => {
+                const active = aBtn === btn;
+                aBtn.classList.toggle('active', active);
+                aBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            renderArchive();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            searchTerm = e.target.value || '';
+            visibleLimit = INITIAL_BATCH;
+            renderArchive();
+        });
+    }
+
+    if (showMoreBtn) {
+        showMoreBtn.addEventListener('click', () => {
+            const prevScrollY = window.scrollY || window.pageYOffset || 0;
+            const prevAnchor = document.documentElement.style.overflowAnchor;
+            document.documentElement.style.overflowAnchor = 'none';
+            const prevCount = trackEl.querySelectorAll('.project-card[data-project-id]').length;
+            visibleLimit += STEP_BATCH;
+            renderArchive({ appendFromCount: prevCount });
+            if (Math.abs((window.scrollY || window.pageYOffset || 0) - prevScrollY) > 2) {
+                window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+            }
+            requestAnimationFrame(() => {
+                if (Math.abs((window.scrollY || window.pageYOffset || 0) - prevScrollY) > 2) {
+                    window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+                }
+                document.documentElement.style.overflowAnchor = prevAnchor;
+            });
+        });
+    }
+
+    if (resetBtn) resetBtn.addEventListener('click', resetAllFilters);
+    if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAllFilters);
+
+    trackEl.addEventListener('click', (e) => {
+        const card = e.target.closest('.project-card[data-project-id]');
+        if (!card) return;
+        const projectId = Number(card.getAttribute('data-project-id'));
+        if (projectId && window.openPortfolioProjectModal) {
+            window.openPortfolioProjectModal(projectId, card);
+        }
+    });
+
+    renderArchive();
+}
+
+/* ==========================================================================
+   9. GUIDED BRIEF DRAWER (#contact)
+   ========================================================================== */
+function initBriefDrawer() {
+    const toggleBtn = document.getElementById('toggleBriefDrawerBtn');
+    const drawer = document.getElementById('briefDrawer');
+    const laneBtns = document.querySelectorAll('.request-lane-btn[data-lane]');
+    const focusHeader = document.getElementById('requestFocusHeader');
+    const focusGroup = document.getElementById('focusSelectorGroup');
+    const hiddenSelect = document.getElementById('requestTypeSelect');
+    const previewEl = document.getElementById('briefPreviewText');
+    const providerBtns = document.querySelectorAll('.provider-opt[data-provider]');
+    const copyMsgEl = document.getElementById('copyMessage');
+
+    if (!drawer || !focusGroup || !previewEl) return;
+
+    const lanes = {
+        editing: {
+            header: '2. CHOOSE EDITING FORMAT',
+            options: [
+                'Commercial / Brand Film',
+                'Narrative Short Film',
+                'Event / Conference Recap',
+                '9:16 Vertical Campaign'
+            ]
+        },
+        color: {
+            header: '2. CHOOSE COLOR DIRECTION',
+            options: [
+                'Desaturated Drama Look',
+                'Warm Gold Commercial Grade',
+                'Log / Camera Matching',
+                'Full Edit + Color Finish'
+            ]
+        },
+        translation: {
+            header: '2. CHOOSE LANGUAGE & TIMING',
+            options: [
+                'Arabic to English Subtitling',
+                'English to Arabic Subtitling',
+                'SRT Timing & Localization',
+                'Cut + Bilingual Subtitles'
+            ]
+        },
+        longterm: {
+            header: '2. CHOOSE COLLABORATION MODEL',
+            options: [
+                'Monthly Agency Retainer',
+                'Creator / Channel Series',
+                'On-Site Shoot + Post (Cairo)',
+                'Remote Post-Production Partner'
+            ]
+        }
+    };
+
+    const laneLabels = {
+        editing: 'Video Editing',
+        color: 'Color Grading',
+        translation: 'Translation & Subtitling',
+        longterm: 'Ongoing Collaboration'
+    };
+
+    let activeLane = 'editing';
+    let activeFocus = lanes.editing.options[0];
+    let copyTimer = null;
+
+    const buildInquiryBody = () => ({
+        subject: `[Project Inquiry] ${laneLabels[activeLane]} — ${activeFocus}`,
+        body: [
+            'Hi Islam,',
+            '',
+            `I would like to discuss a ${laneLabels[activeLane]} project focused on: ${activeFocus}.`,
+            '',
+            '- Footage / deliverable format:',
+            '- Approximate runtime & timeline:',
+            '- Reference link or notes:',
+            '',
+            'Looking forward to hearing your availability.'
+        ].join('\n')
+    });
+
+    const syncPreview = () => {
+        const { subject, body } = buildInquiryBody();
+        previewEl.textContent = `Subject: ${subject}\n\n${body}`;
+    };
+
+    const renderFocusOptions = () => {
+        const cfg = lanes[activeLane] || lanes.editing;
+        if (focusHeader) focusHeader.textContent = cfg.header;
+        activeFocus = cfg.options[0];
+
+        if (hiddenSelect) {
+            hiddenSelect.innerHTML = cfg.options
+                .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
+                .join('');
+            hiddenSelect.value = activeFocus;
+        }
+
+        focusGroup.innerHTML = cfg.options.map((opt, idx) => `
+            <button type="button" class="focus-chip-btn${idx === 0 ? ' active' : ''}" data-focus="${escapeHtml(opt)}">
+                ${escapeHtml(opt)}
+            </button>
+        `).join('');
+
+        focusGroup.querySelectorAll('.focus-chip-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeFocus = btn.getAttribute('data-focus') || cfg.options[0];
+                if (hiddenSelect) hiddenSelect.value = activeFocus;
+                focusGroup.querySelectorAll('.focus-chip-btn').forEach((cBtn) => {
+                    cBtn.classList.toggle('active', cBtn === btn);
+                });
+                syncPreview();
+            });
+        });
+
+        syncPreview();
+    };
+
+    let briefEnterRaf = null;
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            if (briefEnterRaf) {
+                window.cancelAnimationFrame(briefEnterRaf);
+                briefEnterRaf = null;
+            }
+            const nextOpen = drawer.hidden;
+            const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            if (nextOpen && !reduced) drawer.classList.add('is-panel-entering');
+            else drawer.classList.remove('is-panel-entering');
+            drawer.hidden = !nextOpen;
+            toggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+            if (nextOpen && !reduced) {
+                briefEnterRaf = window.requestAnimationFrame(() => {
+                    briefEnterRaf = window.requestAnimationFrame(() => {
+                        drawer.classList.remove('is-panel-entering');
+                        briefEnterRaf = null;
+                    });
+                });
+            }
+        });
+    }
+
+    laneBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const lane = btn.getAttribute('data-lane');
+            if (!lane || !lanes[lane]) return;
+            activeLane = lane;
+            laneBtns.forEach((lBtn) => lBtn.classList.toggle('active', lBtn === btn));
+            renderFocusOptions();
+        });
+    });
+
+    providerBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const provider = btn.getAttribute('data-provider');
+            const { subject, body } = buildInquiryBody();
+            const encSub = encodeURIComponent(subject);
+            const encBody = encodeURIComponent(body);
+            const email = 'em99ve@gmail.com';
+
+            if (provider === 'gmail') {
+                window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${encSub}&body=${encBody}`, '_blank', 'noopener');
+            } else if (provider === 'outlook') {
+                window.open(`https://outlook.live.com/mail/0/deeplink/compose?to=${email}&subject=${encSub}&body=${encBody}`, '_blank', 'noopener');
+            } else if (provider === 'default') {
+                window.location.href = `mailto:${email}?subject=${encSub}&body=${encBody}`;
+            } else if (provider === 'copy') {
+                const copyText = `To: ${email}\nSubject: ${subject}\n\n${body}`;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(copyText).catch(() => {});
+                }
+                if (copyMsgEl) {
+                    if (copyTimer) clearTimeout(copyTimer);
+                    copyMsgEl.textContent = 'Brief copied to clipboard.';
+                    copyTimer = setTimeout(() => {
+                        copyMsgEl.textContent = '';
+                        copyTimer = null;
+                    }, 3000);
+                }
+            }
+        });
+    });
+
+    renderFocusOptions();
+}
+
+/* ==========================================================================
+   10. V5 "FROM FRAME TO FILM" SHARED-ELEMENT SCREENING ROOM CONTROLLER
+   - Dedicated fixed FLIP Portal (uniform scale + clip-path inset, zero distortion)
+   - 3 silent editorial beats (~560ms desktop / ~350ms mobile):
+     1. Clicked still expands cleanly toward screening stage
+     2. Hairline Copper (#D47A58) cut seam + crisp 1x-scale title/credit slate
+     3. Docks onto real poster beneath drive-player.js; Drive mounts once settled
+   - Directional Film-Splice Next/Prev/Related cuts & reverse close to card
+   ========================================================================== */
+function initScreeningModal() {
+    const modal = document.getElementById('projectModal');
+    const backdrop = modal ? modal.querySelector('.modal-backdrop') : null;
+    const backBtn = document.getElementById('modalBackBtn');
+    const closeBtn = document.getElementById('modalClapperboard');
+    const mediaSide = modal ? modal.querySelector('.modal-media-side') : null;
+    const stageBox = document.getElementById('screeningStageBox');
+    const posterImg = document.getElementById('modalPosterImg');
+    const spliceOverlay = document.getElementById('screeningSpliceOverlay');
+    const mediaContainer = document.getElementById('modalMediaContainer');
+    const externalLink = document.getElementById('modalExternalLink');
+    const fallbackDriveLink = document.getElementById('modalFallbackDriveLink');
+    const contactNudge = document.getElementById('modalContactNudge');
+    const categoryEl = document.getElementById('modalCategory');
+    const titleEl = document.getElementById('modalTitle');
+    const descEl = document.getElementById('modalDescription');
+    const roleEl = document.getElementById('modalRole');
+    const toolsEl = document.getElementById('modalTools');
+    const aspectEl = document.getElementById('modalAspect');
+    const actionWrap = document.getElementById('modalActionWrap');
+    const origPostLink = document.getElementById('modalOriginalPostLink');
+    const relatedTrackEl = document.getElementById('modalRelatedTrack');
+    const prevBtn = document.getElementById('modalPrevBtn');
+    const nextBtn = document.getElementById('modalNextBtn');
+    const storyToggleBtn = document.getElementById('toggleStoryDrawerBtn');
+    const storyDrawer = document.getElementById('modalStoryDrawer');
+
+    const portal = document.getElementById('frameToFilmPortal');
+    const portalFrame = document.getElementById('ftfFrame');
+    const portalImg = document.getElementById('ftfImg');
+    const portalHud = document.getElementById('ftfHud');
+    const portalSeam = document.getElementById('ftfCopperSeam');
+    const portalKicker = document.getElementById('ftfKicker');
+    const portalTitle = document.getElementById('ftfTitle');
+    const portalCredit = document.getElementById('ftfCredit');
+
+    if (!modal || !mediaContainer || !externalLink) return;
+
+    let activeIndex = 0;
+    let activeProject = null;
+    let lastFocusedTrigger = null;
+    let lastSourceInfo = null;
+    let transitionToken = 0;
+    let phase = 'idle'; // 'idle' | 'opening' | 'open' | 'splicing' | 'closing'
+    let activeAnimations = [];
+    let pendingTimers = [];
+    let activeSourceHiddenEl = null;
+
+    const prefersReducedMotion = () =>
+        Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const scheduleTimer = (fn, delay) => {
+        const id = setTimeout(() => {
+            pendingTimers = pendingTimers.filter((t) => t !== id);
+            fn();
+        }, delay);
+        pendingTimers.push(id);
+        return id;
+    };
+
+    const restoreHiddenSource = () => {
+        if (activeSourceHiddenEl) {
+            activeSourceHiddenEl.style.opacity = '';
+            activeSourceHiddenEl = null;
+        }
+    };
+
+    const cancelActiveTransition = () => {
+        transitionToken += 1;
+        pendingTimers.forEach((id) => clearTimeout(id));
+        pendingTimers = [];
+        activeAnimations.forEach((anim) => {
+            try { anim.cancel(); } catch (_) {}
+        });
+        activeAnimations = [];
+        restoreHiddenSource();
+        if (spliceOverlay) {
+            spliceOverlay.classList.remove('is-splicing-next', 'is-splicing-prev');
+        }
+        modal.classList.remove('is-measuring', 'is-portal-opening', 'is-portal-fading-out', 'is-monitor-entering', 'is-monitor-staggering');
+        if (portal) portal.hidden = true;
+        if (portalFrame) {
+            portalFrame.style.transform = '';
+            portalFrame.style.clipPath = '';
+        }
+        if (portalHud) portalHud.style.opacity = '';
+        if (portalSeam) portalSeam.style.transform = '';
+        if (portalImg) portalImg.removeAttribute('src');
+    };
+
+    const isRectUsable = (rect) =>
+        Boolean(rect && rect.width > 12 && rect.height > 12);
+
+    const isElementVisibleInViewport = (el) => {
+        if (!el || !el.isConnected) return false;
+        const style = getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) {
+            return false;
+        }
+        const rect = el.getBoundingClientRect();
+        if (!isRectUsable(rect)) return false;
+        return (
+            rect.bottom > 16 &&
+            rect.top < window.innerHeight - 16 &&
+            rect.right > 16 &&
+            rect.left < window.innerWidth - 16
+        );
+    };
+
+    const clampRectToViewport = (rect) => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const left = Math.max(0, Math.min(vw, rect.left));
+        const top = Math.max(0, Math.min(vh, rect.top));
+        const right = Math.max(left, Math.min(vw, rect.right));
+        const bottom = Math.max(top, Math.min(vh, rect.bottom));
+        return {
+            left,
+            top,
+            right,
+            bottom,
+            width: right - left,
+            height: bottom - top
+        };
+    };
+
+    const resolveSourceVisual = (project, triggerEl) => {
+        if (triggerEl && triggerEl.id === 'coldOpenWatchBtn') {
+            const heroStill = document.getElementById('heroColdPoster') || document.getElementById('apertureCanvas');
+            if (heroStill) {
+                return { imgEl: heroStill, rect: clampRectToViewport(heroStill.getBoundingClientRect()), hideSource: false };
+            }
+        }
+
+        if (triggerEl && (triggerEl.id === 'heroWatchSourceBtn' || triggerEl.id === 'editPlayCutBtn')) {
+            const gradeVp = document.getElementById('matchViewport');
+            const gradeImg = document.getElementById('matchImgRight') || document.getElementById('matchImgLeft');
+            if (gradeVp && isElementVisibleInViewport(gradeVp)) {
+                return { imgEl: gradeImg || gradeVp, rect: clampRectToViewport(gradeVp.getBoundingClientRect()), hideSource: false };
+            }
+        }
+
+        if (triggerEl) {
+            const innerImg = triggerEl.querySelector('img');
+            if (innerImg && isElementVisibleInViewport(innerImg)) {
+                return { imgEl: innerImg, rect: innerImg.getBoundingClientRect(), hideSource: true };
+            }
+            if (isElementVisibleInViewport(triggerEl)) {
+                return { imgEl: triggerEl, rect: triggerEl.getBoundingClientRect(), hideSource: false };
+            }
+        }
+
+        const fallbackThumb = document.querySelector(`#portfolio-track .project-card[data-project-id="${project.id}"] img`);
+        if (fallbackThumb && isElementVisibleInViewport(fallbackThumb)) {
+            return { imgEl: fallbackThumb, rect: fallbackThumb.getBoundingClientRect(), hideSource: true };
+        }
+        return null;
+    };
+
+    const resolveReverseDestination = (project) => {
+        if (lastSourceInfo && lastSourceInfo.imgEl && lastSourceInfo.imgEl.isConnected && isElementVisibleInViewport(lastSourceInfo.imgEl)) {
+            if (lastFocusedTrigger && (lastFocusedTrigger.id === 'watchMatchLeftBtn' || lastFocusedTrigger.id === 'watchMatchRightBtn')) {
+                const refreshed = resolveSourceVisual(project, lastFocusedTrigger);
+                if (refreshed && isRectUsable(refreshed.rect)) return refreshed;
+            }
+            return {
+                imgEl: lastSourceInfo.imgEl,
+                rect: lastSourceInfo.imgEl.id === 'apertureCanvas' || lastSourceInfo.imgEl.classList.contains('aperture-still')
+                    ? clampRectToViewport(lastSourceInfo.imgEl.getBoundingClientRect())
+                    : lastSourceInfo.imgEl.getBoundingClientRect(),
+                hideSource: Boolean(lastSourceInfo.hideSource)
+            };
+        }
+
+        const vaultImg = document.querySelector(`#portfolio-track .project-card[data-project-id="${project.id}"] img`);
+        if (vaultImg && isElementVisibleInViewport(vaultImg)) {
+            return { imgEl: vaultImg, rect: vaultImg.getBoundingClientRect(), hideSource: true };
+        }
+        const vaultRow = document.querySelector(`#portfolio-track .project-card[data-project-id="${project.id}"]`);
+        if (vaultRow && isElementVisibleInViewport(vaultRow)) {
+            return { imgEl: vaultRow, rect: vaultRow.getBoundingClientRect(), hideSource: false };
+        }
+        return null;
+    };
+
+    const getRelatedProjects = (project) => {
+        const targetCat = getCategoryText(project);
+        const sameCategory = projectsData.filter((p) => p.id !== project.id && getCategoryText(p) === targetCat);
+        const sameDiscipline = projectsData.filter((p) => p.id !== project.id && getCategoryText(p) !== targetCat && getProjectDiscipline(p) === getProjectDiscipline(project));
+        const fallback = projectsData.filter((p) => p.id !== project.id);
+        const pool = [];
+        [...sameCategory, ...sameDiscipline, ...fallback].forEach((candidate) => {
+            if (!pool.some((item) => item.id === candidate.id)) {
+                pool.push(candidate);
+            }
+        });
+        return pool.slice(0, 4);
+    };
+
+    const disposeCurrentDrive = () => {
+        if (typeof window.disposeInlineDrivePlayer === 'function') {
+            window.disposeInlineDrivePlayer();
+        }
+        mediaContainer.innerHTML = '';
+        mediaContainer.classList.remove('drive-inline');
+        if (stageBox) stageBox.style.setProperty('--toolbar-reserve', '0px');
+        if (posterImg) posterImg.classList.remove('is-under-loaded');
+    };
+
+    const populateMetadata = (project) => {
+        activeProject = project;
+        const idx = projectsData.findIndex((p) => p.id === project.id);
+        activeIndex = idx >= 0 ? idx : 0;
+
+        if (mediaSide) {
+            mediaSide.classList.toggle('is-portrait', project.aspect === 'portrait');
+        }
+
+        if (posterImg) {
+            posterImg.src = project.thumbnail || '';
+            posterImg.classList.remove('is-under-loaded');
+        }
+
+        externalLink.href = project.mediaUrl || '#';
+        externalLink.textContent = 'Open Drive source link \u2192';
+        if (fallbackDriveLink) {
+            fallbackDriveLink.href = project.mediaUrl || '#';
+        }
+
+        if (categoryEl) categoryEl.textContent = `${getProjectDiscipline(project)} \u00B7 ${getCategoryText(project)}`.toUpperCase();
+        if (titleEl) titleEl.textContent = getDisplayTitle(project);
+        if (descEl) descEl.textContent = project.description || '';
+        if (roleEl) roleEl.textContent = project.role || 'Video Editor';
+        if (toolsEl) toolsEl.textContent = getToolsText(project);
+        if (aspectEl) aspectEl.textContent = getAspectRatio(project);
+
+        if (origPostLink) {
+            if (project.originalPost) {
+                origPostLink.href = project.originalPost;
+                origPostLink.hidden = false;
+            } else {
+                origPostLink.href = '#';
+                origPostLink.hidden = true;
+            }
+        }
+        if (actionWrap) actionWrap.hidden = false;
+
+        if (relatedTrackEl) {
+            const related = getRelatedProjects(project);
+            relatedTrackEl.innerHTML = related.map((rel) => `
+                <button type="button" class="related-mini-card" data-related-id="${rel.id}" aria-label="Watch ${escapeHtml(getDisplayTitle(rel))}">
+                    <img src="${escapeHtml(rel.thumbnail)}" alt="">
+                    <span>${escapeHtml(getDisplayTitle(rel))}</span>
+                </button>
+            `).join('');
+
+            relatedTrackEl.querySelectorAll('.related-mini-card[data-related-id]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const nextId = Number(btn.getAttribute('data-related-id'));
+                    const nextProj = byId(nextId);
+                    if (nextProj) runFilmSpliceCut(nextProj, 'next');
+                });
+            });
+        }
+    };
+
+    const mountDriveIntoModal = (project) => {
+        if (!project) return;
+        if (typeof window.mountInlineDrivePlayer === 'function') {
+            window.mountInlineDrivePlayer(project, mediaContainer, externalLink);
+            const toolbar = mediaContainer.querySelector('.drive-toolbar');
+            if (stageBox && toolbar) {
+                stageBox.style.setProperty('--toolbar-reserve', `${Math.max(48, toolbar.offsetHeight)}px`);
+            }
+            const driveShell = mediaContainer.querySelector('.drive-player');
+            const driveFrame = mediaContainer.querySelector('iframe');
+            if (driveShell && project.thumbnail) {
+                driveShell.style.setProperty('--stage-poster', `url("${encodeURI(project.thumbnail)}")`);
+            }
+            if (driveFrame && driveShell) {
+                driveFrame.addEventListener('load', () => {
+                    driveShell.classList.add('has-loaded');
+                    if (posterImg) posterImg.classList.add('is-under-loaded');
+                }, { once: true });
+            }
+        } else {
+            mediaContainer.innerHTML = `<iframe src="${escapeHtml(project.mediaUrl)}" allow="autoplay; fullscreen" allowfullscreen title="${escapeHtml(getDisplayTitle(project))}"></iframe>`;
+        }
+    };
+
+    const computeFlipKeyframes = (fromRect, toRect) => {
+        const uScale = Math.max(fromRect.width / Math.max(1, toRect.width), fromRect.height / Math.max(1, toRect.height));
+        const fromCx = fromRect.left + fromRect.width / 2;
+        const fromCy = fromRect.top + fromRect.height / 2;
+        const toCx = toRect.left + toRect.width / 2;
+        const toCy = toRect.top + toRect.height / 2;
+        const dx = fromCx - toCx;
+        const dy = fromCy - toCy;
+        const excessX = Math.max(0, (toRect.width - fromRect.width / uScale) / 2);
+        const excessY = Math.max(0, (toRect.height - fromRect.height / uScale) / 2);
+
+        return {
+            sourceState: {
+                transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${uScale.toFixed(5)})`,
+                clipPath: `inset(${excessY.toFixed(2)}px ${excessX.toFixed(2)}px ${excessY.toFixed(2)}px ${excessX.toFixed(2)}px)`
+            },
+            targetState: {
+                transform: 'translate3d(0px, 0px, 0) scale(1)',
+                clipPath: 'inset(0px 0px 0px 0px)'
+            }
+        };
+    };
+
+    const setPortalGeometry = (targetRect, project) => {
+        const applyBox = (el) => {
+            if (!el) return;
+            el.style.left = `${targetRect.left}px`;
+            el.style.top = `${targetRect.top}px`;
+            el.style.width = `${targetRect.width}px`;
+            el.style.height = `${targetRect.height}px`;
+        };
+        applyBox(portalFrame);
+        applyBox(portalHud);
+        if (portalImg) portalImg.src = project.thumbnail || '';
+        if (portalKicker) portalKicker.textContent = `${getProjectDiscipline(project).toUpperCase()} \u00B7 ${getAspectRatio(project)}`;
+        if (portalTitle) portalTitle.textContent = getDisplayTitle(project);
+        if (portalCredit) portalCredit.textContent = project.role || 'Video Editor';
+    };
+
+    const finalizeOpenModal = (project, tok) => {
+        if (tok !== transitionToken) return;
+        phase = 'open';
+        modal.dataset.transitionState = 'open';
+        modal.classList.remove('is-portal-opening');
+        window.requestAnimationFrame(() => {
+            if (tok === transitionToken) modal.classList.remove('is-monitor-staggering');
+        });
+        restoreHiddenSource();
+        if (portal) portal.hidden = true;
+        if (portalImg) portalImg.removeAttribute('src');
+        if (closeBtn) {
+            try { closeBtn.focus({ preventScroll: true }); } catch (_) { closeBtn.focus(); }
+        }
+        mountDriveIntoModal(project);
+    };
+
+    const openModalById = (projectId, triggerEl) => {
+        const project = byId(Number(projectId));
+        if (!project) return;
+
+        cancelActiveTransition();
+        disposeCurrentDrive();
+        const tok = transitionToken;
+        if (typeof window.setHeroAmbientSuppressed === 'function') window.setHeroAmbientSuppressed(true);
+        if (typeof window.playCutTransitionSound === 'function') {
+            window.playCutTransitionSound('monitor');
+        }
+
+        lastFocusedTrigger = (triggerEl && triggerEl instanceof HTMLElement) ? triggerEl : document.activeElement;
+        lastSourceInfo = resolveSourceVisual(project, triggerEl);
+        populateMetadata(project);
+
+        const canFlip =
+            !prefersReducedMotion() &&
+            Boolean(portal && portalFrame && typeof portalFrame.animate === 'function') &&
+            Boolean(lastSourceInfo && isRectUsable(lastSourceInfo.rect));
+
+        if (!canFlip) {
+            phase = 'open';
+            modal.dataset.transitionState = 'open';
+            const reduced = prefersReducedMotion();
+            if (!reduced) modal.classList.add('is-monitor-entering');
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+            document.body.style.overflow = 'hidden';
+            if (!reduced) {
+                window.requestAnimationFrame(() => {
+                    window.requestAnimationFrame(() => {
+                        if (tok === transitionToken) modal.classList.remove('is-monitor-entering');
+                    });
+                });
+            }
+            if (closeBtn) {
+                try { closeBtn.focus({ preventScroll: true }); } catch (_) { closeBtn.focus(); }
+            }
+            window.requestAnimationFrame(() => {
+                if (tok === transitionToken) mountDriveIntoModal(project);
+            });
+            return;
+        }
+
+        // Measure target #modalMediaContainer while modal is invisible
+        modal.classList.add('is-measuring');
+        const rawTargetRect = mediaContainer.getBoundingClientRect();
+        modal.classList.remove('is-measuring');
+
+        if (!isRectUsable(rawTargetRect)) {
+            phase = 'open';
+            modal.dataset.transitionState = 'open';
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+            document.body.style.overflow = 'hidden';
+            mountDriveIntoModal(project);
+            return;
+        }
+
+        const isMobile = window.innerWidth <= 920;
+        const duration = isMobile ? 240 : 300;
+        const { sourceState, targetState } = computeFlipKeyframes(lastSourceInfo.rect, rawTargetRect);
+
+        phase = 'opening';
+        modal.dataset.transitionState = 'opening';
+        setPortalGeometry(rawTargetRect, project);
+
+        if (lastSourceInfo.hideSource && lastSourceInfo.imgEl) {
+            activeSourceHiddenEl = lastSourceInfo.imgEl;
+            activeSourceHiddenEl.style.opacity = '0';
+        }
+
+        portal.hidden = false;
+        modal.classList.add('active', 'is-portal-opening', 'is-monitor-staggering');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        document.body.style.overflow = 'hidden';
+
+        // Trigger backdrop fade slightly after start while card stays hidden until docking
+        window.requestAnimationFrame(() => {
+            if (tok !== transitionToken) return;
+            const frameAnim = portalFrame.animate([sourceState, targetState], {
+                duration,
+                easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                fill: 'forwards'
+            });
+            activeAnimations.push(frameAnim);
+
+            if (portalSeam) {
+                const seamAnim = portalSeam.animate(
+                    [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+                    {
+                        duration: Math.round(duration * 0.68),
+                        delay: Math.round(duration * 0.14),
+                        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                        fill: 'forwards'
+                    }
+                );
+                activeAnimations.push(seamAnim);
+            }
+
+            if (portalHud) {
+                const hudAnim = portalHud.animate(
+                    [
+                        { opacity: 0 },
+                        { opacity: 1, offset: 0.4 },
+                        { opacity: 1, offset: 0.84 },
+                        { opacity: 0 }
+                    ],
+                    { duration, easing: 'ease-out', fill: 'forwards' }
+                );
+                activeAnimations.push(hudAnim);
+            }
+
+            // Reveal modal card around 55%, then cascade monitor chrome & controls right as frame docks
+            scheduleTimer(() => {
+                if (tok === transitionToken) {
+                    modal.classList.remove('is-portal-opening');
+                }
+            }, Math.round(duration * 0.55));
+
+            scheduleTimer(() => {
+                if (tok === transitionToken) {
+                    modal.classList.remove('is-monitor-staggering');
+                }
+            }, Math.round(duration * 0.72));
+
+            frameAnim.onfinish = () => finalizeOpenModal(project, tok);
+            scheduleTimer(() => finalizeOpenModal(project, tok), duration + 70);
+        });
+    };
+
+    const runFilmSpliceCut = (nextProject, direction) => {
+        if (!nextProject) return;
+
+        if (phase === 'opening') {
+            cancelActiveTransition();
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            phase = 'open';
+        }
+
+        const tok = ++transitionToken;
+        disposeCurrentDrive();
+
+        if (prefersReducedMotion() || !spliceOverlay) {
+            populateMetadata(nextProject);
+            phase = 'open';
+            modal.dataset.transitionState = 'open';
+            window.requestAnimationFrame(() => {
+                if (tok === transitionToken) mountDriveIntoModal(nextProject);
+            });
+            return;
+        }
+
+        phase = 'splicing';
+        modal.dataset.transitionState = 'splicing';
+        const spliceClass = direction === 'prev' ? 'is-splicing-prev' : 'is-splicing-next';
+        spliceOverlay.classList.remove('is-splicing-next', 'is-splicing-prev');
+        void spliceOverlay.offsetWidth;
+        spliceOverlay.classList.add(spliceClass);
+
+        scheduleTimer(() => {
+            if (tok !== transitionToken) return;
+            populateMetadata(nextProject);
+        }, 150);
+
+        scheduleTimer(() => {
+            if (tok !== transitionToken) return;
+            spliceOverlay.classList.remove('is-splicing-next', 'is-splicing-prev');
+            phase = 'open';
+            modal.dataset.transitionState = 'open';
+            mountDriveIntoModal(nextProject);
+        }, 350);
+    };
+
+    const finalizeCloseModal = (tok) => {
+        if (tok !== transitionToken) return;
+        cancelActiveTransition();
+        if (storyDrawer && storyToggleBtn) { storyDrawer.hidden = true; storyToggleBtn.setAttribute('aria-expanded', 'false'); }
+        modal.classList.remove('active', 'is-portal-opening', 'is-portal-fading-out');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.dataset.transitionState = 'closed';
+        phase = 'idle';
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        if (typeof window.setHeroAmbientSuppressed === 'function') window.setHeroAmbientSuppressed(false);
+
+        const focusTarget = (lastFocusedTrigger && isElementVisibleInViewport(lastFocusedTrigger))
+            ? lastFocusedTrigger
+            : document.querySelector('#portfolio-track .project-card, #coldOpenWatchBtn');
+        if (focusTarget && typeof focusTarget.focus === 'function') {
+            try { focusTarget.focus({ preventScroll: true }); } catch (_) { focusTarget.focus(); }
+        }
+        lastFocusedTrigger = null;
+        lastSourceInfo = null;
+        activeProject = null;
+    };
+
+    const closeModal = () => {
+        if (phase === 'idle' && modal.getAttribute('aria-hidden') === 'true') return;
+        if (phase === 'closing') {
+            cancelActiveTransition();
+            finalizeCloseModal(transitionToken);
+            return;
+        }
+
+        const closingDuringOpen = phase === 'opening';
+        const currentProj = activeProject;
+        cancelActiveTransition();
+        disposeCurrentDrive();
+        const tok = transitionToken;
+        if (typeof window.setHeroAmbientSuppressed === 'function') window.setHeroAmbientSuppressed(true);
+
+        const destInfo = (!closingDuringOpen && currentProj && !prefersReducedMotion() && portal && portalFrame && typeof portalFrame.animate === 'function')
+            ? resolveReverseDestination(currentProj)
+            : null;
+        const startRect = (!closingDuringOpen && !prefersReducedMotion()) ? mediaContainer.getBoundingClientRect() : null;
+
+        if (closingDuringOpen || prefersReducedMotion() || !isRectUsable(startRect)) {
+            finalizeCloseModal(tok);
+            return;
+        }
+
+        const isMobile = window.innerWidth <= 920;
+
+        if (!destInfo || !isRectUsable(destInfo.rect)) {
+            // Opener card filtered out / hidden / scrolled out -> clean centered fade-scale
+            phase = 'closing';
+            modal.dataset.transitionState = 'closing';
+            modal.classList.add('is-portal-fading-out');
+            scheduleTimer(() => finalizeCloseModal(tok), isMobile ? 200 : 250);
+            return;
+        }
+
+        // Reverse FLIP from modal poster stage back into card thumbnail
+        const revDuration = isMobile ? 200 : 250;
+        const { sourceState, targetState } = computeFlipKeyframes(destInfo.rect, startRect);
+
+        phase = 'closing';
+        modal.dataset.transitionState = 'closing';
+        setPortalGeometry(startRect, currentProj);
+        if (portalHud) portalHud.style.opacity = '0';
+        if (portalSeam) portalSeam.style.transform = 'scaleX(0)';
+        if (destInfo.hideSource && destInfo.imgEl) {
+            activeSourceHiddenEl = destInfo.imgEl;
+            activeSourceHiddenEl.style.opacity = '0';
+        }
+
+        portal.hidden = false;
+        modal.classList.add('is-portal-fading-out');
+
+        window.requestAnimationFrame(() => {
+            if (tok !== transitionToken) return;
+            const revAnim = portalFrame.animate([targetState, sourceState], {
+                duration: revDuration,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'forwards'
+            });
+            activeAnimations.push(revAnim);
+            revAnim.onfinish = () => finalizeCloseModal(tok);
+            scheduleTimer(() => finalizeCloseModal(tok), revDuration + 60);
+        });
+    };
+
+    const stepProject = (delta) => {
+        if (!projectsData.length) return;
+        const nextIdx = (activeIndex + delta + projectsData.length) % projectsData.length;
+        runFilmSpliceCut(projectsData[nextIdx], delta < 0 ? 'prev' : 'next');
+    };
+
+    window.openPortfolioProjectModal = openModalById;
+
+    if (backBtn) backBtn.addEventListener('click', closeModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+    if (storyToggleBtn && storyDrawer) {
+        storyToggleBtn.addEventListener('click', () => {
+            const nextOpen = storyDrawer.hidden;
+            storyDrawer.hidden = !nextOpen;
+            storyToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        });
+    }
+    if (prevBtn) prevBtn.addEventListener('click', () => stepProject(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => stepProject(1));
+    if (contactNudge) {
+        contactNudge.addEventListener('click', (e) => {
+            e.preventDefault();
+            cancelActiveTransition();
+            disposeCurrentDrive();
+            modal.classList.remove('active', 'is-portal-opening', 'is-portal-fading-out');
+            modal.setAttribute('aria-hidden', 'true');
+            modal.dataset.transitionState = 'closed';
+            phase = 'idle';
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+            const contactSection = document.getElementById('contact');
+            if (contactSection) {
+                contactSection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        const isModalActive = modal.getAttribute('aria-hidden') === 'false' || phase === 'opening';
+        if (!isModalActive) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeModal();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepProject(-1);
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepProject(1);
+        }
+    });
+}
+
+/* ==========================================================================
+   11. SCROLL REVEAL, LIGHTWEIGHT SECTION TYPING & DECORATIVE EDITOR CURSORS
+   ========================================================================== */
+function initScrollReveal() {
+    const targets = Array.from(document.querySelectorAll('.reveal, #archiveCutBridge'));
+    if (!targets.length) return;
+
+    const markAllVisible = () => targets.forEach((el) => el.classList.add('is-visible'));
+    const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const saveData = Boolean(conn && conn.saveData);
+    if (saveData) document.documentElement.classList.add('save-data-active');
+
+    window.__setEditorialJumpTarget = () => {};
+    window.__setEditorialScrubbing = () => {};
+    window.__editorialScrollBeats = { triggered: [], settledImmediate: [], events: {} };
+
+    if (reduced || saveData || typeof window.IntersectionObserver !== 'function') {
+        markAllVisible();
+        return;
+    }
+
+    const SECTION_CONFIG = {
+        'experience-edit': {
+            kickerSel: '.paper-kicker',
+            headingSel: '.paper-display-title',
+            durationMs: 640,
+            cursor: { label: 'GRADE · IN', mobileLabel: 'GRADE', target: 'grade-frame', frameSel: '#matchViewport' }
+        },
+        'selected-work': {
+            kickerSel: '.chapter-kicker-subtle',
+            headingSel: '.chapter-display-title',
+            durationMs: 680,
+            cursor: { label: 'CUT · 03', mobileLabel: 'CUT', target: 'heading-track' }
+        },
+        'vertical-stage': {
+            kickerSel: '.chapter-kicker-subtle',
+            headingSel: '.chapter-display-title',
+            durationMs: 570,
+            cursor: null
+        },
+        portfolio: {
+            kickerSel: '.chapter-kicker-subtle',
+            headingSel: '.chapter-display-title',
+            durationMs: 530,
+            cursor: { label: 'CONTACT SHEET', mobileLabel: 'SHEET', target: 'heading-mark' }
+        },
+        about: {
+            kickerSel: '.paper-kicker',
+            headingSel: '.paper-bio-quote',
+            durationMs: 750,
+            cursor: null
+        },
+        contact: {
+            kickerSel: '.chapter-kicker-subtle',
+            headingSel: '.curtain-headline',
+            durationMs: 520,
+            cursor: null
+        }
+    };
+
+    const CURSOR_SVG = '<svg class="editor-cursor-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 2.5L19.5 11.2L12.8 13.4L10.3 20.5L4.5 2.5Z" fill="#f3f0ea" stroke="#070709" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+    const prepareSemanticReserve = (el, isKicker) => {
+        if (!el) return null;
+        const origNodes = Array.from(el.childNodes);
+        const isInline = window.getComputedStyle(el).display === 'inline';
+        const semanticWrap = document.createElement('span');
+        semanticWrap.className = 'sec-type-semantic';
+        semanticWrap.style.display = isInline ? 'inline' : 'block';
+        origNodes.forEach((node) => semanticWrap.appendChild(node));
+        el.appendChild(semanticWrap);
+        el.classList.add('sec-type-host', 'is-typing-queued');
+        if (isInline) el.classList.add('is-inline-host');
+        if (isKicker) el.classList.add('is-kicker-host');
+        return {
+            el,
+            semanticWrap,
+            visualWrap: null,
+            caretEl: null,
+            chars: [],
+            isKicker,
+            settled: false
+        };
+    };
+
+    const mountVisualTypingLayer = (prep) => {
+        if (!prep || prep.settled || prep.visualWrap) return;
+        const visualWrap = prep.semanticWrap.cloneNode(true);
+        visualWrap.className = 'sec-type-visual';
+        visualWrap.setAttribute('aria-hidden', 'true');
+
+        const textNodes = [];
+        const walker = document.createTreeWalker(visualWrap, NodeFilter.SHOW_TEXT);
+        let cur;
+        while ((cur = walker.nextNode())) {
+            if (cur.nodeValue && cur.nodeValue.trim().length > 0) textNodes.push(cur);
+        }
+
+        const chars = [];
+        textNodes.forEach((tn) => {
+            const frag = document.createDocumentFragment();
+            for (const ch of tn.nodeValue) {
+                if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
+                    frag.appendChild(document.createTextNode(' '));
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'sty-c';
+                    span.textContent = ch;
+                    frag.appendChild(span);
+                    chars.push(span);
+                }
+            }
+            tn.parentNode.replaceChild(frag, tn);
+        });
+
+        prep.el.classList.remove('is-typing-queued');
+        prep.el.classList.add('is-typing');
+        prep.el.appendChild(visualWrap);
+
+        const vr = visualWrap.getBoundingClientRect();
+        const measureBox = (span) => {
+            const r = span.getBoundingClientRect();
+            return {
+                x: r.right - vr.left + 1.5,
+                y: r.top - vr.top + r.height * 0.09,
+                h: Math.max(11, r.height * 0.82)
+            };
+        };
+        const charCoords = chars.map(measureBox);
+        const firstCoord = chars.length > 0 ? (() => {
+            const r0 = chars[0].getBoundingClientRect();
+            return {
+                x: Math.max(0, r0.left - vr.left),
+                y: r0.top - vr.top + r0.height * 0.09,
+                h: Math.max(11, r0.height * 0.82)
+            };
+        })() : null;
+
+        const caretEl = document.createElement('span');
+        caretEl.className = 'sec-type-caret';
+        caretEl.setAttribute('aria-hidden', 'true');
+        if (firstCoord) {
+            caretEl.style.height = `${firstCoord.h.toFixed(1)}px`;
+            caretEl.style.transform = `translate3d(${firstCoord.x.toFixed(1)}px, ${firstCoord.y.toFixed(1)}px, 0)`;
+        }
+        visualWrap.appendChild(caretEl);
+
+        prep.visualWrap = visualWrap;
+        prep.caretEl = caretEl;
+        prep.chars = chars;
+        prep.charCoords = charCoords;
+        prep.firstCoord = firstCoord;
+    };
+
+    const settleTypableElement = (prep) => {
+        if (!prep || prep.settled) return;
+        prep.settled = true;
+        if (prep.caretEl && prep.caretEl.parentNode) prep.caretEl.remove();
+        if (prep.visualWrap && prep.visualWrap.parentNode) prep.visualWrap.remove();
+        // Keep prep.semanticWrap in place so settling triggers zero DOM-reparenting layout shift.
+        prep.el.classList.remove('sec-type-host', 'is-typing-queued', 'is-typing', 'is-kicker-host');
+    };
+
+    const getVisualHeaderBottom = () => {
+        const nav = document.getElementById('siteNav');
+        if (!nav) return 88;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+        const hitPad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--clip-hit-pad') || '0') || 0;
+        return Math.max(44, Math.min(Math.round(vh * 0.42), Math.round(nav.getBoundingClientRect().height - hitPad)));
+    };
+
+    const sectionStates = new Map();
+    const triggerStates = new Map();
+    const orderedStates = [];
+    let activePlayingState = null;
+    let jumpTargetId = null;
+    let jumpTargetUntil = 0;
+    let isEditorialScrubbing = false;
+    let beatObserver = null;
+    let beatObserverHeaderBottom = -1;
+
+    targets.forEach((el) => {
+        const id = el.id || '';
+        const cfg = SECTION_CONFIG[id];
+        if (!cfg) return;
+        const kickerEl = cfg.kickerSel ? el.querySelector(cfg.kickerSel) : null;
+        const headingEl = cfg.headingSel ? el.querySelector(cfg.headingSel) : null;
+        const triggerEl = headingEl || kickerEl || el;
+        const state = {
+            id,
+            sec: el,
+            triggerEl,
+            cfg,
+            kicker: prepareSemanticReserve(kickerEl, true),
+            heading: prepareSemanticReserve(headingEl, false),
+            playing: false,
+            settled: false,
+            rafId: null,
+            doneTimer: null,
+            cursorStage: null
+        };
+        sectionStates.set(el, state);
+        triggerStates.set(triggerEl, state);
+        orderedStates.push(state);
+    });
+
+    const cleanupCursorStage = (state) => {
+        if (state.cursorStage && state.cursorStage.parentNode) {
+            state.cursorStage.remove();
+        }
+        state.cursorStage = null;
+    };
+
+    const settleSectionState = (state, reason = 'complete') => {
+        if (!state || state.settled) return;
+        if (state.rafId) {
+            window.cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+        }
+        clearTimeout(state.doneTimer);
+        state.doneTimer = null;
+        state.playing = false;
+        state.settled = true;
+        if (beatObserver && state.triggerEl) beatObserver.unobserve(state.triggerEl);
+        cleanupCursorStage(state);
+        settleTypableElement(state.kicker);
+        settleTypableElement(state.heading);
+        state.sec.classList.add('is-visible');
+        state.sec.dataset.editorialRevealed = '1';
+        if (activePlayingState === state) activePlayingState = null;
+        if (reason !== 'complete') {
+            window.__editorialScrollBeats.settledImmediate.push(state.id);
+        }
+    };
+
+    const easeSoft = (t) => {
+        const x = Math.max(0, Math.min(1, t));
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+    const easeSoftDecel = (t) => {
+        const x = Math.max(0, Math.min(1, t));
+        return 1 - Math.pow(1 - x, 2.4);
+    };
+    const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+
+    const startSectionBeat = (state) => {
+        if (!state || state.settled || state.playing) return;
+        if (activePlayingState && activePlayingState !== state) {
+            settleSectionState(activePlayingState, 'preempt');
+        }
+
+        const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+        const headerBottom = getVisualHeaderBottom();
+        const trigRect = state.triggerEl.getBoundingClientRect();
+
+        activePlayingState = state;
+        state.playing = true;
+        state.sec.classList.add('is-visible');
+        window.__editorialScrollBeats.triggered.push(state.id);
+
+        if (state.kicker) mountVisualTypingLayer(state.kicker);
+        if (state.heading) mountVisualTypingLayer(state.heading);
+
+        const durationMs = state.cfg.durationMs || 610;
+        const holdCaretMs = 85;
+        const totalMs = Math.min(840, Math.max(400, durationMs + holdCaretMs));
+
+        window.__editorialScrollBeats.events[state.id] = {
+            triggerTop: Math.round(trigRect.top),
+            triggerBottom: Math.round(trigRect.bottom),
+            vh: Math.round(vh),
+            triggerRatio: Number((trigRect.top / Math.max(1, vh)).toFixed(3)),
+            headerBottom,
+            durationMs,
+            totalMs,
+            scrollY: Math.round(window.scrollY || window.pageYOffset || 0)
+        };
+
+        const kChars = state.kicker ? state.kicker.chars : [];
+        const hChars = state.heading ? state.heading.chars : [];
+        const kCaret = state.kicker ? state.kicker.caretEl : null;
+        const hCaret = state.heading ? state.heading.caretEl : null;
+
+        let cursorCtrl = null;
+        const cursorCfg = state.cfg.cursor;
+        if (cursorCfg && state.heading && state.sec.offsetWidth > 0) {
+            const isMobile = window.innerWidth <= 767;
+            const secRect = state.sec.getBoundingClientRect();
+            const headRect = state.heading.el.getBoundingClientRect();
+            const kRect = state.kicker?.el ? state.kicker.el.getBoundingClientRect() : null;
+            const clampX = (x) => Math.max(8, Math.min(Math.max(12, secRect.width - (isMobile ? 84 : 96)), x));
+            const clampY = (y) => Math.max(8, Math.min(Math.max(12, secRect.height - 42), y));
+
+            let targetX = isMobile
+                ? clampX(headRect.left - secRect.left + Math.min(Math.max(96, headRect.width - 76), 178))
+                : clampX(headRect.left - secRect.left + 6);
+            let targetY = isMobile
+                ? clampY((kRect ? kRect.top : headRect.top) - secRect.top - 4)
+                : clampY(headRect.bottom - secRect.top + 2);
+
+            if (!isMobile && cursorCfg.frameSel) {
+                const frameEl = state.sec.querySelector(cursorCfg.frameSel);
+                if (frameEl) {
+                    const fr = frameEl.getBoundingClientRect();
+                    if (fr.top < vh * 0.90 && fr.bottom > headerBottom + 10) {
+                        targetX = clampX(fr.left - secRect.left - 8);
+                        targetY = clampY(fr.top - secRect.top - 22);
+                    }
+                }
+            }
+
+            const startX = isMobile
+                ? clampX(targetX + 26)
+                : clampX(targetX + (cursorCfg.target === 'heading-track' ? -30 : 68));
+            const startY = isMobile
+                ? clampY(targetY - 10)
+                : clampY(targetY - (cursorCfg.frameSel ? 18 : 14));
+            const endX = isMobile
+                ? clampX(targetX - 6)
+                : clampX(targetX + (cursorCfg.target === 'heading-track' ? Math.min(96, headRect.width * 0.24) : 28));
+            const endY = targetY;
+
+            const stage = document.createElement('div');
+            stage.className = 'sec-cursor-stage';
+            stage.setAttribute('aria-hidden', 'true');
+            stage.innerHTML = `
+                <div class="editor-cursor-pointer">
+                    ${CURSOR_SVG}
+                    <span class="editor-cursor-tag">${isMobile ? cursorCfg.mobileLabel : cursorCfg.label}</span>
+                </div>
+                <span class="editor-cursor-ring"></span>
+            `;
+            state.sec.appendChild(stage);
+            state.cursorStage = stage;
+
+            cursorCtrl = {
+                pointer: stage.querySelector('.editor-cursor-pointer'),
+                ring: stage.querySelector('.editor-cursor-ring'),
+                startX,
+                startY,
+                targetX,
+                targetY,
+                endX,
+                endY,
+                clicked: false
+            };
+        }
+
+        const startTime = performance.now();
+        let lastK = 0;
+        let lastH = 0;
+
+        const kCoords = state.kicker?.charCoords || [];
+        const hCoords = state.heading.charCoords || [];
+        const kFirst = state.kicker?.firstCoord || null;
+        const hFirst = state.heading.firstCoord || null;
+        const placeCaret = (caretEl, coord, visible) => {
+            if (!caretEl) return;
+            caretEl.style.opacity = visible ? '1' : '0';
+            if (visible && coord) {
+                caretEl.style.height = `${coord.h.toFixed(1)}px`;
+                caretEl.style.transform = `translate3d(${coord.x.toFixed(1)}px, ${coord.y.toFixed(1)}px, 0)`;
+            }
+        };
+
+        const tick = (now) => {
+            if (state.settled) return;
+            const elapsed = Math.max(0, now - startTime);
+            const typeRatio = Math.min(1, elapsed / durationMs);
+            const totalRatio = Math.min(1, elapsed / totalMs);
+
+            // Optional brief kicker typing during 0..42% while heading runs 8..100%
+            if (kChars.length > 0) {
+                const kCount = Math.min(kChars.length, Math.floor(Math.min(1, typeRatio / 0.42) * kChars.length));
+                for (let i = lastK; i < kCount; i += 1) {
+                    if (kChars[i]) kChars[i].classList.add('is-typed');
+                }
+                if (kCount >= kChars.length) {
+                    placeCaret(kCaret, null, false);
+                } else {
+                    const kc = kCount > 0 ? kCoords[kCount - 1] : kFirst;
+                    placeCaret(kCaret, kc, true);
+                }
+                lastK = kCount;
+            }
+
+            if (hChars.length > 0) {
+                const hProg = Math.max(0, Math.min(1, (typeRatio - 0.08) / 0.92));
+                const hCount = Math.min(hChars.length, Math.floor(hProg * hChars.length));
+                for (let i = lastH; i < hCount; i += 1) {
+                    if (hChars[i]) hChars[i].classList.add('is-typed');
+                }
+                const showHCaret = hCount > 0 || kChars.length === 0 || lastK >= kChars.length;
+                const hc = hCount > 0 ? hCoords[hCount - 1] : hFirst;
+                placeCaret(hCaret, hc, showHCaret);
+                lastH = hCount;
+            }
+
+            if (cursorCtrl && cursorCtrl.pointer) {
+                let cx = cursorCtrl.targetX;
+                let cy = cursorCtrl.targetY;
+                let op = 1;
+                if (totalRatio < 0.38) {
+                    const u = easeSoft(totalRatio / 0.38);
+                    cx = lerp(cursorCtrl.startX, cursorCtrl.targetX, u);
+                    cy = lerp(cursorCtrl.startY, cursorCtrl.targetY, u);
+                    op = Math.min(1, easeSoft(Math.min(1, totalRatio / 0.20)));
+                } else if (totalRatio < 0.80) {
+                    if (!cursorCtrl.clicked) {
+                        cursorCtrl.clicked = true;
+                        if (cursorCtrl.ring) {
+                            cursorCtrl.ring.style.left = `${cursorCtrl.targetX.toFixed(1)}px`;
+                            cursorCtrl.ring.style.top = `${cursorCtrl.targetY.toFixed(1)}px`;
+                            cursorCtrl.ring.classList.add('is-pulsing');
+                        }
+                    }
+                    const u = easeSoft((totalRatio - 0.38) / 0.42);
+                    cx = lerp(cursorCtrl.targetX, cursorCtrl.endX, u);
+                    cy = lerp(cursorCtrl.targetY, cursorCtrl.endY, u);
+                } else {
+                    const u = easeSoftDecel((totalRatio - 0.80) / 0.20);
+                    cx = cursorCtrl.endX + 3 * u;
+                    cy = cursorCtrl.endY;
+                    op = Math.max(0, 1 - easeSoft((totalRatio - 0.80) / 0.20));
+                }
+                cursorCtrl.pointer.style.opacity = op.toFixed(3);
+                cursorCtrl.pointer.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+            }
+
+            if (totalRatio < 1) {
+                state.rafId = window.requestAnimationFrame(tick);
+            } else {
+                settleSectionState(state, 'complete');
+            }
+        };
+
+        state.rafId = window.requestAnimationFrame(tick);
+        state.doneTimer = setTimeout(() => {
+            if (!state.settled) settleSectionState(state, 'complete');
+        }, totalMs + 60);
+    };
+
+    const settleSectionsAbove = (targetIdx) => {
+        for (let i = 0; i < targetIdx; i += 1) {
+            settleSectionState(orderedStates[i], 'skipped');
+        }
+    };
+
+    window.__setEditorialScrubbing = (active) => {
+        isEditorialScrubbing = Boolean(active);
+        if (isEditorialScrubbing && activePlayingState) {
+            settleSectionState(activePlayingState, 'scrub');
+        }
+    };
+
+    window.__setEditorialJumpTarget = (secId, immediate) => {
+        if (!secId) {
+            jumpTargetId = null;
+            jumpTargetUntil = 0;
+            return;
+        }
+        jumpTargetId = secId;
+        jumpTargetUntil = performance.now() + 1150;
+        const targetIdx = orderedStates.findIndex((s) => s.id === secId);
+        if (targetIdx > 0) settleSectionsAbove(targetIdx);
+        if (immediate && targetIdx >= 0) {
+            settleSectionState(orderedStates[targetIdx], 'direct-anchor');
+            jumpTargetId = null;
+        }
+    };
+
+    document.addEventListener('click', (e) => {
+        const anchor = e.target.closest('a[href^="#"]');
+        if (!anchor) return;
+        const href = anchor.getAttribute('href') || '';
+        const id = href.replace(/^#/, '');
+        if (!id) return;
+        const idx = orderedStates.findIndex((s) => s.id === id);
+        if (idx >= 0) {
+            window.__setEditorialJumpTarget(id, false);
+        }
+    });
+
+    const handleVisibilityAndBeats = (isInitialPass) => {
+        const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+        const headerBottom = getVisualHeaderBottom();
+        const triggerBottomY = Math.max(headerBottom + 36, Math.round(vh * 0.78));
+        const now = performance.now();
+        if (jumpTargetId && now > jumpTargetUntil) {
+            jumpTargetId = null;
+        }
+
+        if (activePlayingState && activePlayingState.playing) {
+            const hr = activePlayingState.triggerEl.getBoundingClientRect();
+            if (hr.bottom < Math.max(0, headerBottom - 28) || hr.top > vh + 24) {
+                settleSectionState(activePlayingState, 'offscreen');
+            }
+        }
+
+        // Section reveal fade stays smooth as section enters viewport
+        targets.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= vh * 0.96 && !el.classList.contains('is-visible')) {
+                el.classList.add('is-visible');
+                if (typeof revealObserver !== 'undefined' && revealObserver) revealObserver.unobserve(el);
+            }
+        });
+
+        const scrollTop = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+        const atPageBottom = maxScroll > 0 && scrollTop >= maxScroll - 4;
+
+        // Heading beat triggers ONLY from the actual heading crossing readable region [headerBottom, 78% vh]
+        const visibleUnplayed = [];
+        orderedStates.forEach((st) => {
+            if (st.settled || st.playing) return;
+            const hRect = st.triggerEl.getBoundingClientRect();
+            if (hRect.bottom <= headerBottom + 4) {
+                settleSectionState(st, isInitialPass ? 'above-fold' : 'fast-scroll');
+                return;
+            }
+            const inReadableBand = hRect.top <= triggerBottomY || (atPageBottom && hRect.top <= vh - 16);
+            if (inReadableBand && hRect.bottom > headerBottom + 4) {
+                visibleUnplayed.push(st);
+            }
+        });
+
+        let toPlay = null;
+        if (visibleUnplayed.length > 0) {
+            if (isEditorialScrubbing) {
+                visibleUnplayed.forEach((st) => settleSectionState(st, 'scrub'));
+            } else if (jumpTargetId) {
+                visibleUnplayed.forEach((st) => {
+                    if (st.id === jumpTargetId) toPlay = st;
+                    else settleSectionState(st, 'jump-pass');
+                });
+            } else {
+                for (let i = 0; i < visibleUnplayed.length - 1; i += 1) {
+                    settleSectionState(visibleUnplayed[i], 'multi-pass');
+                }
+                toPlay = visibleUnplayed[visibleUnplayed.length - 1];
+            }
+        }
+
+        if (toPlay) {
+            if (beatObserver && toPlay.triggerEl) beatObserver.unobserve(toPlay.triggerEl);
+            startSectionBeat(toPlay);
+        }
+    };
+
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+        let shouldReveal = false;
+        entries.forEach((entry) => {
+            if (entry.isIntersecting || entry.boundingClientRect.top <= (window.innerHeight || 900) * 0.96) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+                shouldReveal = true;
+            }
+        });
+        if (shouldReveal) handleVisibilityAndBeats(false);
+    }, { threshold: 0.01, rootMargin: '0px 0px -4% 0px' });
+    targets.forEach((el) => revealObserver.observe(el));
+
+    const ensureBeatObserver = () => {
+        const hb = getVisualHeaderBottom();
+        if (beatObserver && Math.abs(hb - beatObserverHeaderBottom) <= 6) return;
+        if (beatObserver) beatObserver.disconnect();
+        beatObserverHeaderBottom = hb;
+        beatObserver = new IntersectionObserver((entries) => {
+            let triggered = false;
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) triggered = true;
+            });
+            if (triggered) handleVisibilityAndBeats(false);
+        }, { threshold: 0.01, rootMargin: `-${hb}px 0px -22% 0px` });
+        window.__editorialObserver = beatObserver;
+        orderedStates.forEach((st) => {
+            if (!st.settled && !st.playing && st.triggerEl) {
+                beatObserver.observe(st.triggerEl);
+            }
+        });
+    };
+    ensureBeatObserver();
+
+    let revealRaf = false;
+    const scheduleRevealCheck = () => {
+        if (revealRaf) return;
+        revealRaf = true;
+        window.requestAnimationFrame(() => {
+            revealRaf = false;
+            handleVisibilityAndBeats(false);
+        });
+    };
+
+    window.addEventListener('scroll', scheduleRevealCheck, { passive: true });
+    window.addEventListener('resize', () => {
+        ensureBeatObserver();
+        scheduleRevealCheck();
+    }, { passive: true });
+    window.addEventListener('hashchange', () => {
+        const hashId = (window.location.hash || '').replace(/^#/, '');
+        if (hashId && orderedStates.some((s) => s.id === hashId)) {
+            window.__setEditorialJumpTarget(hashId, true);
+        }
+        scheduleRevealCheck();
+    }, { passive: true });
+
+    // Respect direct URL hash on first load: settle immediately with zero backlog
+    const initHash = (window.location.hash || '').replace(/^#/, '');
+    if (initHash && orderedStates.some((s) => s.id === initHash)) {
+        window.__setEditorialJumpTarget(initHash, true);
+    }
+    handleVisibilityAndBeats(true);
+}
+
+/* ==========================================================================
+   12. BOOTSTRAP
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+    const yearEl = document.getElementById('copyrightYear');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    initEditorEntryAssembly();
+    initCutSoundEngine();
+    initMobileNavDrawer();
+    initPageTimelineRail();
+    initVerticalReelCarousel();
+    initEditedSequenceHero();
+    initShowreelScreeningModal();
+    initColorGradeCompare();
+    initScreenIdDelegates();
+    initVaultArchive();
+    initBriefDrawer();
+    initScreeningModal();
+    initScrollReveal();
+});

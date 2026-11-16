@@ -87,14 +87,20 @@ window.mountInlineDrivePlayer = function (project, container, externalLink) {
         fitPlayer();
     }
     expand.addEventListener('click', () => setExpanded(!shell.classList.contains('is-expanded')));
-    shell.addEventListener('keydown', event => {
+    function onExpandedEscape(event) {
         if (event.key === 'Escape' && shell.classList.contains('is-expanded')) {
-            event.stopPropagation(); setExpanded(false); expand.focus();
+            event.preventDefault();
+            event.stopPropagation();
+            if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+            setExpanded(false);
+            expand.focus();
         }
-    });
+    }
+    document.addEventListener('keydown', onExpandedEscape, true);
     window.disposeInlineDrivePlayer = () => {
         clearTimeout(timer);
         resizeObserver.disconnect();
+        document.removeEventListener('keydown', onExpandedEscape, true);
         window.removeEventListener('resize', fitPlayer);
         window.visualViewport?.removeEventListener('resize', fitPlayer);
         modal.classList.remove('drive-expanded');

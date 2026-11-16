@@ -3,565 +3,857 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Islam Ali | Video Editor & Translator</title>
-    <meta name="description" content="Cinematic video editor, colorist, and professional video translator & subtitler portfolio based in Cairo. Turning raw footage into cinematic stories with high-quality English/Arabic translation.">
-    
-    <!-- Favicon / Browser Tab Icon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=2.7.3">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon.png?v=2.7.3">
-    <link rel="shortcut icon" href="favicon.ico?v=2.7.3">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2.7.3">
-    
-    <!-- Open Graph / WhatsApp / Facebook Link Sharing Card -->
+    <title>Islam Ali — Video Editor &amp; Visual Storyteller</title>
+    <meta name="description" content="Cinema Monograph portfolio of Islam Ali — narrative short films, commercials, live Cairo events, color grading, and English–Arabic subtitling.">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=v2-brand">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon.png?v=v2-brand">
+    <link rel="shortcut icon" href="favicon.ico?v=v2-brand">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=v2-brand">
+
+    <!-- Open Graph / Social -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://em99ve-cyber.github.io/IslamAli/">
-    <meta property="og:title" content="Islam Ali | Cinematic Video Editor & Translator">
-    <meta property="og:description" content="Official portfolio of Islam Ali - Cinematic Video Editor, Colorist, & Professional Translator. Explore high-impact commercials, short films, and influencer content.">
-    <meta property="og:image" content="og-preview.png">
+    <meta property="og:title" content="Islam Ali — Video Editor &amp; Visual Storyteller">
+    <meta property="og:description" content="Explore narrative short films, commercials, live events &amp; bilingual subtitled cuts by Islam Ali.">
+    <meta property="og:image" content="og-preview.png?v=v2-brand">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Islam Ali Portfolio Preview">
 
-    <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://em99ve-cyber.github.io/IslamAli/">
-    <meta name="twitter:title" content="Islam Ali | Cinematic Video Editor & Translator">
-    <meta name="twitter:description" content="Official portfolio of Islam Ali - Cinematic Video Editor, Colorist, & Professional Translator.">
-    <meta name="twitter:image" content="og-preview.png">
+    <meta name="twitter:title" content="Islam Ali — Video Editor &amp; Visual Storyteller">
+    <meta name="twitter:description" content="Narrative films, commercials, live events &amp; English–Arabic subtitling from Cairo, Egypt.">
+    <meta name="twitter:image" content="og-preview.png?v=v2-brand">
 
-    <!-- Google Fonts & Preconnects -->
+    <!-- Progressive Enhancement & Opening Aperture Flag -->
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add('js-ready');
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            var saveData = Boolean(conn && conn.saveData);
+            if (saveData) root.classList.add('save-data-active');
+            var search = window.location.search || '';
+            var skipParam = search.indexOf('no-intro') !== -1;
+            var forceParam = search.indexOf('force-intro') !== -1;
+            var hasHash = Boolean(window.location.hash && window.location.hash.length > 1);
+            var alreadySeen = false;
+            try {
+                alreadySeen = window.sessionStorage.getItem('islamAliIntroSeen') === '1';
+            } catch (_) {
+                alreadySeen = false;
+            }
+            if (!reduced && !saveData && !skipParam && !hasHash && (!alreadySeen || forceParam)) {
+                root.classList.add('hero-editor-assembly');
+                try {
+                    window.sessionStorage.setItem('islamAliIntroSeen', '1');
+                } catch (_) {}
+            }
+        })();
+    </script>
+
+    <!-- Two Expressive Cinema Web Fonts: Barlow Condensed + Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://drive.google.com" crossorigin>
-    <link rel="preconnect" href="https://facebook.com" crossorigin>
-    <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
     <link rel="dns-prefetch" href="https://drive.google.com">
-    <link rel="dns-prefetch" href="https://facebook.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=drive-phone-4">
-    <link rel="stylesheet" href="drive-player.css?v=4">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Preload Opening Hero Still -->
+    <link rel="preload" as="image" href="assets/showreel/islam-ali-hero-poster.jpg?v=v10-poster2" fetchpriority="high">
+
+    <link rel="stylesheet" href="style.css?v=v2-brand">
+    <link rel="stylesheet" href="drive-player.css?v=5">
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <!-- Intro Loading Screen -->
-    <div class="intro-loader" id="introLoader" aria-hidden="true">
-        <div class="loader-content">
-            <div class="loader-avatar-container">
-                <div class="avatar-ring"></div>
-                <div class="avatar-circle">
-                    <img class="avatar-img-bottom" src="hero-portrait.png" alt="Islam Ali">
+    <!-- =========================================================
+         CHAPTER 01 HEADER · TWO-LEVEL UTILITY BAR + FILM EDITING DECK
+    ========================================================== -->
+    <header class="site-nav" id="siteNav">
+        <div class="nav-utility-wrap">
+            <div class="nav-inner">
+                <a href="#cold-open" class="nav-brand">
+                    <span class="nav-brand-bar" aria-hidden="true"></span>
+                    <span class="nav-brand-name">ISLAM ALI</span>
+                </a>
+
+                <div class="nav-actions">
+                    <a href="#contact" class="nav-cta-btn">Start a Project</a>
+                    <button type="button" class="nav-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+                        <span class="nav-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+                    </button>
                 </div>
-                <div class="avatar-popout">
-                    <img class="avatar-img-top" src="hero-portrait.png" alt="Islam Ali">
-                </div>
-            </div>
-            <div class="loader-text">
-                <span class="brand-name">ISLAM ALI</span>
-                <span class="loading-progress" id="loadingProgress">0%</span>
             </div>
         </div>
-    </div>
 
-    <!-- Mouse Tracking Interactive Background -->
-    <div class="ambient-background" aria-hidden="true">
-        <canvas id="particlesCanvas" class="particles-canvas"></canvas>
-        <div class="bg-grid"></div>
-        <div class="bg-noise"></div>
-        <div class="ambient-blob blob-1" id="blob1"></div>
-        <div class="ambient-blob blob-2" id="blob2"></div>
-        <div class="ambient-blob blob-3" id="blob3"></div>
-        <div class="cursor-ambient-glow" id="cursorGlow"></div>
-    </div>
-    
-    <!-- Global Clapperboard Scroll Follower (Floats in Background) -->
-    <div class="clapperboard-follower" id="clapperboard">
-        <div class="clapper-body">
-            <div class="clack-top"></div>
-            <div class="clack-bottom"></div>
+        <div class="deck-shell">
+            <nav class="timeline-nle" id="pageTimelineRail" aria-label="Editorial page timeline">
+                <div class="strip-seq-bar">
+                    <span class="strip-seq-label"><span class="strip-seq-mark" aria-hidden="true"></span>SEQ &middot; PORTFOLIO CUT</span>
+                    <span class="strip-seq-active" id="nleSeqReadout">OPEN</span>
+                </div>
+                <div class="nle-viewport" id="timelineNleViewport">
+                    <div class="nle-track-canvas" id="timelineTrackCanvas">
+                        <div class="nle-ruler" id="timelineRulerTrack" role="slider" tabindex="0" aria-label="Scrub editorial timeline position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div class="nle-ruler-seg is-active" data-section="cold-open" style="--clip-weight: 1.05"></div>
+                            <div class="nle-ruler-seg" data-section="experience-edit" style="--clip-weight: 0.9"></div>
+                            <div class="nle-ruler-seg" data-section="selected-work" style="--clip-weight: 1.45"></div>
+                            <div class="nle-ruler-seg" data-section="vertical-stage" style="--clip-weight: 0.95"></div>
+                            <div class="nle-ruler-seg" data-section="portfolio" style="--clip-weight: 1.35"></div>
+                            <div class="nle-ruler-seg" data-section="about" style="--clip-weight: 0.85"></div>
+                            <div class="nle-ruler-seg" data-section="contact" style="--clip-weight: 0.85"></div>
+                        </div>
+
+                        <ol class="nle-clips-track" id="timelineClipTrack">
+                            <li class="nle-clip-slot" style="--clip-weight: 1.05">
+                                <a href="#cold-open" class="timeline-clip is-active" data-section="cold-open" aria-current="location" aria-label="Open">
+                                    <span class="clip-thumb" style="background-image: url('assets/showreel/strip/deck-01.jpg?v=v14-deck');" aria-hidden="true"></span>
+                                    <span class="clip-sweep-sheen" aria-hidden="true"></span>
+                                    <span class="clip-prog-fill" aria-hidden="true"></span>
+                                    <span class="clip-meta"><span class="clip-label">Open</span></span>
+                                </a>
+                            </li>
+                            <li class="nle-clip-slot" style="--clip-weight: 0.9">
+                                <a href="#experience-edit" class="timeline-clip" data-section="experience-edit" aria-label="Color">
+                                    <span class="clip-thumb" style="background-image: url('assets/showreel/strip/deck-02.jpg?v=v14-deck');" aria-hidden="true"></span>
+                                    <span class="clip-sweep-sheen" aria-hidden="true"></span>
+                                    <span class="clip-prog-fill" aria-hidden="true"></span>
+                                    <span class="clip-meta"><span class="clip-label">Color</span></span>
+                                </a>
+                            </li>
+                            <li class="nle-clip-slot" style="--clip-weight: 1.45">
+                                <a href="#selected-work" class="timeline-clip" data-section="selected-work" aria-label="Work">
+                                    <span class="clip-thumb" style="background-image: url('assets/showreel/strip/deck-03.jpg?v=v14-deck');" aria-hidden="true"></span>
+                                    <span class="clip-sweep-sheen" aria-hidden="true"></span>
+                                    <span class="clip-prog-fill" aria-hidden="true"></span>
+                                    <span class="clip-meta"><span class="clip-label">Work</span></span>
+                                </a>
+                            </li>
+                            <li class="nle-clip-slot" style="--clip-weight: 0.95">
+                                <a href="#vertical-stage" class="timeline-clip" data-section="vertical-stage" aria-label="9:16">
+                                    <span class="clip-thumb" style="background-image: url('assets/showreel/strip/deck-04.jpg?v=v14-deck');" aria-hidden="true"></span>
+                                    <span class="clip-sweep-sheen" aria-hidden="true"></span>
+                                    <span class="clip-prog-fill" aria-hidden="true"></span>
+                                    <span class="clip-meta"><span class="clip-label">9:16</span></span>
+                                </a>
+                            </li>
+                            <li class="nle-clip-slot" style="--clip-weight: 1.35">
+                                <a href="#portfolio" class="timeline-clip" data-section="portfolio" aria-label="Index">
+                                    <span class="clip-thumb" style="background-image: url('assets/showreel/strip/deck-05.jpg?v=v14-deck');" aria-hidden="true"></span>
+                                    <span class="clip-sweep-sheen" aria-hidden="true"></span>
+                                    <span class="clip-prog-fill" aria-hidden="true"></span>
+                                    <span class="clip-meta"><span class="clip-label">Index</span></span>
+                                </a>
+                            </li>
+                            <li class="nle-clip-slot" style="--clip-weight: 0.85">
+                                <a href="#about" class="timeline-clip" data-section="about" aria-label="About">
+                                    <span class="clip-thumb" style="background-image: url('assets/showreel/strip/deck-06.jpg?v=v14-deck');" aria-hidden="true"></span>
+                                    <span class="clip-sweep-sheen" aria-hidden="true"></span>
+                                    <span class="clip-prog-fill" aria-hidden="true"></span>
+                                    <span class="clip-meta"><span class="clip-label">About</span></span>
+                                </a>
+                            </li>
+                            <li class="nle-clip-slot" style="--clip-weight: 0.85">
+                                <a href="#contact" class="timeline-clip" data-section="contact" aria-label="Contact">
+                                    <span class="clip-thumb" style="background-image: url('assets/showreel/strip/deck-07.jpg?v=v14-deck');" aria-hidden="true"></span>
+                                    <span class="clip-sweep-sheen" aria-hidden="true"></span>
+                                    <span class="clip-prog-fill" aria-hidden="true"></span>
+                                    <span class="clip-meta"><span class="clip-label">Contact</span></span>
+                                </a>
+                            </li>
+                        </ol>
+
+                        <div class="nle-playhead" id="timelinePlayheadNeedle" aria-hidden="true">
+                            <span class="nle-playhead-head"></span>
+                            <span class="nle-playhead-stem"></span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
         </div>
-    </div>
+    </header>
 
-    <!-- Custom Cursor Follower -->
-    <div class="custom-cursor-dot" id="cursorDot" aria-hidden="true"></div>
-    <div class="custom-cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-    <!-- Floating Glass Navbar Wrapper -->
-    <div class="navbar-wrapper">
-        <nav class="floating-navbar glass tilt interactive-el" id="navbar" data-tilt-scale="1.02">
-            <a href="#home" class="logo interactive-el">Islam <span>Ali</span></a>
-            <div class="nav-menu">
-                <ul class="nav-links">
-                    <li><a href="#home" class="nav-link active interactive-el">Home</a></li>
-                    <li><a href="#about" class="nav-link interactive-el">About</a></li>
-                    <li><a href="#portfolio" class="nav-link interactive-el">Work</a></li>
-                    <li><a href="#process" class="nav-link interactive-el">Process</a></li>
-                    <li><a href="#contact" class="nav-link interactive-el">Contact</a></li>
-                </ul>
+    <nav class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Mobile index menu" hidden>
+        <div class="drawer-inner">
+            <p class="drawer-kicker">Islam Ali · Video Editor · Cairo</p>
+            <div class="drawer-list">
+                <a href="#cold-open" class="mobile-nav-link" data-section="cold-open">Open</a>
+                <button type="button" class="mobile-nav-link mobile-nav-action" id="drawerShowreelBtn"><span>&#9654;</span> Watch Showreel</button>
+                <a href="#experience-edit" class="mobile-nav-link" data-section="experience-edit">Color</a>
+                <a href="#selected-work" class="mobile-nav-link" data-section="selected-work">Work</a>
+                <a href="#vertical-stage" class="mobile-nav-link" data-section="vertical-stage">9:16</a>
+                <a href="#portfolio" class="mobile-nav-link" data-section="portfolio">Index</a>
+                <a href="#about" class="mobile-nav-link" data-section="about">About</a>
+                <a href="#contact" class="mobile-nav-link" data-section="contact">Contact</a>
             </div>
-            <div class="nav-actions">
-                <a href="#request" class="nav-cta glass interactive-el">Request</a>
+            <div class="drawer-utility-row">
+                <button type="button" class="nav-sound-btn is-drawer" id="drawerSoundToggleBtn" aria-pressed="false" aria-label="Toggle cut transition sound">
+                    <span id="drawerSoundLabel">Cut Sound: Off</span>
+                </button>
             </div>
-        </nav>
-    </div>
-
-    <!-- Main Container -->
-    <main class="page-content">
-
-        <!-- Hero Section -->
-        <header id="home" class="hero-section section-padding">
-            <div class="container">
-                <div class="hero-grid">
-                    <div class="hero-content">
-                        <div class="tagline glass tilt interactive-el">• VIDEO · COLOR · TRANSLATION</div>
-                        
-                        <h1 class="main-title">
-                            Crafting Cinematic Videos & <span class="gradient-text">AI Visuals</span> That Capture Attention Instantly.
-                        </h1>
-                        
-                        <p class="bio">
-                            Based in Cairo, I am a post-production specialist, translator, and subtitler. Over the past 3+ years, I have helped brands and high-profile creators scale their digital presence. By merging high-end color grading, seamless editing rhythm, and accurate translation workflows, I transform raw concepts into high-converting visual assets that command authority.
-                        </p>
-                        
-                        <div class="hero-actions">
-                            <a href="#portfolio" class="btn btn-primary interactive-el">Explore My Work</a>
-                            <a href="#request" class="btn btn-secondary glass interactive-el">Book a Project</a>
-                        </div>
-                    </div>
-                    
-                    <div class="hero-portrait-side interactive-el">
-                        <!-- Before/After Slider Container -->
-                        <div class="hero-portrait-wrapper slider-container" id="portraitSlider">
-                            <div class="hero-portrait-glow"></div>
-                            
-                            <!-- Before Image (Without Glasses) -->
-                            <img src="hero-portrait.png" alt="Islam Ali (Without Glasses)" class="slider-img-before">
-                            
-                            <!-- After Image Container (With Glasses) - Aligned Right -->
-                            <div class="slider-overlay-wrap">
-                                <img src="hero-portrait-glasses.png" alt="Islam Ali (With Glasses)" class="slider-img-after">
-                            </div>
-                            
-                            <!-- Vertical Divider Slider Line -->
-                            <div class="slider-divider-line">
-                                <div class="slider-divider-handle">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 9l-4 4 4 4m8 0l4-4-4-4" />
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="skills-marquee">
-                    <div class="skills-track">
-                        <span class="tag glass">Cinematic Video Editing</span>
-                        <span class="tag glass">Professional Color Grading</span>
-                        <span class="tag glass">Cinematic Short Films</span>
-                        <span class="tag glass">High-Retention Reels</span>
-                        <span class="tag glass">Bilingual Subtitling</span>
-                        <span class="tag glass">Audio Transcription & Sync</span>
-                        <span class="tag glass">Sound Design & SFX</span>
-                        <span class="tag glass">Color Correction & Matching</span>
-                        <span class="tag glass">Short-Form Engagement Loops</span>
-                        <span class="tag glass">Audience Retention Pacing</span>
-                        <span class="tag glass">Creative Storytelling Cuts</span>
-                        <span class="tag glass">English & Arabic Translation</span>
-                        <span class="tag glass">Cinematic Film Emulation</span>
-                        <span class="tag glass">TikTok & Shorts Optimization</span>
-                        
-                        <!-- Duplicate elements for seamless infinite looping -->
-                        <span class="tag glass">Cinematic Video Editing</span>
-                        <span class="tag glass">Professional Color Grading</span>
-                        <span class="tag glass">Cinematic Short Films</span>
-                        <span class="tag glass">High-Retention Reels</span>
-                        <span class="tag glass">Bilingual Subtitling</span>
-                        <span class="tag glass">Audio Transcription & Sync</span>
-                        <span class="tag glass">Sound Design & SFX</span>
-                        <span class="tag glass">Color Correction & Matching</span>
-                        <span class="tag glass">Short-Form Engagement Loops</span>
-                        <span class="tag glass">Audience Retention Pacing</span>
-                        <span class="tag glass">Creative Storytelling Cuts</span>
-                        <span class="tag glass">English & Arabic Translation</span>
-                        <span class="tag glass">Cinematic Film Emulation</span>
-                        <span class="tag glass">TikTok & Shorts Optimization</span>
-                    </div>
-                </div>
-
-                <div class="core-pillars">
-                    <div class="pillar-card glass tilt interactive-el" data-tilt-scale="1.03">
-                        <div class="pillar-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                            </svg>
-                        </div>
-                        <h3>EDIT & RHYTHM</h3>
-                        <p>High-retention editing built for YouTube, social campaigns, and commercials. I structure narratives and pacing that keep viewers hooked from the first second.</p>
-                    </div>
-                    <div class="pillar-card glass tilt interactive-el" data-tilt-scale="1.03">
-                        <div class="pillar-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-                            </svg>
-                        </div>
-                        <h3>COLOR GRADE</h3>
-                        <p>Professional studio color grading. I match camera sensors, correct exposures, and build atmospheric, stylized look files (LUTs) that fit the story's mood.</p>
-                    </div>
-                    <div class="pillar-card glass tilt interactive-el" data-tilt-scale="1.03">
-                        <div class="pillar-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.813 15.904L9 21l8.904-4.813L21 9l-3-3-8.187 9.904zM15 10a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </div>
-                        <h3>TRANSLATION & SUBTITLES</h3>
-                        <p>Professional human translation and localization. I specialize in English-to-Arabic subtitling, dialogue timing, and script adaptation that preserves emotional and cultural context.</p>
-                    </div>
-                </div>
+            <div class="drawer-footer">
+                <a href="mailto:em99ve@gmail.com">em99ve@gmail.com</a>
+                <a href="https://wa.me/201069298477" target="_blank" rel="noopener noreferrer">+20 1069298477</a>
             </div>
-        </header>
+        </div>
+    </nav>
 
-        <!-- About Section -->
-        <section id="about" class="about-section section-padding">
-            <div class="container">
-                <span class="section-label">ABOUT</span>
-                <div class="about-header-grid">
-                    <h2 class="about-title">Translating <span class="gradient-text">high-concept ideas</span> into release-ready video assets.</h2>
-                    <p class="about-desc">From polished commercials and cinematic color correction to multi-language video localization, my post-production workflow is optimized to deliver visual authority, quick turnaround times, and maximum viewer engagement.</p>
-                </div>
+    <main id="main-content">
 
-                <div class="about-cards-grid">
-                    <div class="glass-card glass tilt interactive-el">
-                        <h3>Creative Positioning</h3>
-                        <p>I bridge the gap between traditional cinematic storytelling and precise multi-language communication. By integrating accurate manual translation and precise subtitle timing into standard timeline workflows, I create videos that resonate with global audiences and align with professional branding standards. I don't just edit—I localize.</p>
-                        <div class="software-tags">
-                            <span>Premiere Pro</span><span>After Effects</span><span>Professional Color Tools</span>
-                            <span>English / Arabic Translation</span><span>Subtitle Synchronization</span><span>Advanced Audio Design</span>
-                        </div>
-                    </div>
-                    
-                    <div class="glass-card glass tilt interactive-el">
-                        <h3>Release-Ready Work</h3>
-                        <p>Below is a curated selection of work spanning cinematic shorts, color grading sensor-matching studies, viral creator reels, and professional script localizations. Each project displays the technical tools, my specific creative role, and the structural highlights that drove viewer conversion.</p>
-                        <div class="software-tags">
-                            <span>Cinematic Shorts</span><span>Color Grading Reels</span><span>Subtitled Commercials</span>
-                            <span>Engagement Optimization</span><span>Soundscapes</span>
-                        </div>
-                    </div>
-                </div>
+        <!-- =========================================================
+             CHAPTER II · UNOBSTRUCTED PICTURE-FIRST OPENING (#cold-open)
+        ========================================================== -->
+        <section class="cold-open" id="cold-open" aria-label="Showreel opening">
+            <div class="aperture-reg" aria-hidden="true">
+                <span class="reg-tick is-tl"></span>
+                <span class="reg-tick is-tr"></span>
+                <span class="reg-tick is-bl"></span>
+                <span class="reg-tick is-br"></span>
             </div>
-        </section>
 
-        <!-- Dynamic Portfolio Section -->
-        <section id="portfolio" class="portfolio-section section-padding">
-            <div class="container">
-                <div class="portfolio-header" style="justify-content: center; text-align: center; margin-bottom: 20px;">
-                    <div>
-                        <span class="section-label">SELECTED WORK</span>
-                        <h2 class="section-title">Projects</h2>
-                    </div>
-                </div>
-                
-                <div class="carousel-container">
-                    <div id="portfolio-grid" class="portfolio-grid">
-                        <div id="portfolio-track" class="portfolio-track">
-                            <!-- Projects are rendered dynamically via JavaScript -->
-                        </div>
-                    </div>
-                    
-                    <!-- Centered Controls & Category Banner Underneath Videos -->
-                    <div class="portfolio-bottom-controls">
-                        <button class="carousel-nav-btn prev interactive-el" id="prevProjectBtn" aria-label="Previous Project">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                        </button>
+            <div class="aperture-canvas" id="apertureCanvas">
+                <img
+                    class="aperture-still is-visible"
+                    id="heroColdPoster"
+                    src="assets/showreel/islam-ali-hero-poster.jpg?v=v10-poster2"
+                    alt="Still frame from The Ballet Girls by Islam Ali"
+                    width="1280"
+                    height="720"
+                    decoding="async"
+                >
+                <video
+                    class="aperture-teaser-video"
+                    id="heroTeaserVideo"
+                    data-src-desktop="assets/showreel/islam-ali-hero-teaser.mp4?v=v10-poster2"
+                    data-src-mobile="assets/showreel/islam-ali-hero-teaser-mobile.mp4?v=v10-poster2"
+                    poster="assets/showreel/islam-ali-hero-poster.jpg?v=v10-poster2"
+                    muted
+                    playsinline
+                    loop
+                    preload="none"
+                    aria-hidden="true"
+                ></video>
+                <div class="aperture-scrim" aria-hidden="true"></div>
+            </div>
 
-                        <!-- Desktop Tabs Bar -->
-                        <div class="portfolio-tabs" role="tablist">
-                            <button class="portfolio-tab-btn interactive-el" data-category="all" role="tab" aria-selected="false">All</button>
-                            <button class="portfolio-tab-btn interactive-el" data-category="editing" role="tab" aria-selected="false">Video Editing</button>
-                            <button class="portfolio-tab-btn interactive-el" data-category="color" role="tab" aria-selected="false">Color Grading</button>
-                            <button class="portfolio-tab-btn interactive-el" data-category="translation" role="tab" aria-selected="false">Translation</button>
-                            <button class="portfolio-tab-btn active interactive-el" data-category="featured" role="tab" aria-selected="true">Best of the Best</button>
-                        </div>
+            <div class="hero-floor-wrap">
+                <div class="container hero-floor-grid">
+                    <div class="hero-editorial-copy">
+                        <p class="hero-kicker">Cairo &middot; Narrative &middot; Commercial &middot; 9:16</p>
+                        <h1 class="hero-title" id="heroHeadline"><span class="lead-line">The Cut Is</span> <em>The Story.</em></h1>
+                        <p class="hero-subtitle">Narrative cinema, commercial rhythm &amp; English&ndash;Arabic subtitling.</p>
 
-                        <!-- Custom Professional Glass Filter Dropdown -->
-                        <div class="custom-filter-dropdown" id="customFilterDropdown">
-                            <button class="filter-trigger-btn interactive-el" id="filterTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-                                <span class="trigger-label" id="currentCategoryLabel">Best of the Best</span>
-                                <svg class="trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <div class="hero-cta-row">
+                            <button type="button" class="copper-reel-btn" id="coldOpenWatchBtn">
+                                <span class="play-tri" aria-hidden="true">&#9654;</span>
+                                <span>Watch Showreel</span>
                             </button>
-
-                            <div class="filter-dropdown-menu glass" id="filterDropdownMenu" role="listbox">
-                                <div class="filter-dropdown-item active" data-category="featured" role="option">
-                                    <span class="item-text">Best of the Best</span>
-                                    <span class="item-badge">Top Picks</span>
-                                </div>
-                                <div class="filter-dropdown-item" data-category="all" role="option">
-                                    <span class="item-text">All Projects</span>
-                                    <span class="item-badge">34 Videos</span>
-                                </div>
-                                <div class="filter-dropdown-item" data-category="editing" role="option">
-                                    <span class="item-text">Video Editing</span>
-                                </div>
-                                <div class="filter-dropdown-item" data-category="color" role="option">
-                                    <span class="item-text">Color Grading</span>
-                                </div>
-                                <div class="filter-dropdown-item" data-category="translation" role="option">
-                                    <span class="item-text">Translation</span>
-                                </div>
-                            </div>
+                            <a href="#selected-work" class="hairline-link-btn">Selected Works &darr;</a>
                         </div>
+                    </div>
 
-                        <button class="carousel-nav-btn next interactive-el" id="nextProjectBtn" aria-label="Next Project">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <div class="hero-act-cues" aria-label="Showreel chapters">
+                        <div class="act-cue-list">
+                            <button type="button" class="hero-chapter-cue is-active" data-reel-chapter="0" data-preview="assets/showreel/islam-ali-hero-poster.jpg?v=v10-poster2">
+                                <span class="cue-num">I</span>
+                                <span class="cue-name">Story Cut</span>
+                                <span class="cue-time">00:00</span>
+                            </button>
+                            <button type="button" class="hero-chapter-cue" data-reel-chapter="10.8" data-preview="thumbnails/project9.jpg">
+                                <span class="cue-num">II</span>
+                                <span class="cue-name">Brand Film</span>
+                                <span class="cue-time">00:10</span>
+                            </button>
+                            <button type="button" class="hero-chapter-cue" data-reel-chapter="16.2" data-preview="thumbnails/project33.jpg">
+                                <span class="cue-num">III</span>
+                                <span class="cue-name">Vertical Cut</span>
+                                <span class="cue-time">00:16</span>
+                            </button>
+                        </div>
+                        <button type="button" class="ambient-mute-toggle" id="heroToggleMotionBtn" aria-pressed="false" aria-label="Pause ambient reel playback">
+                            <span id="heroToggleLabel">Pause Reel</span>
                         </button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Process Section -->
-        <section id="process" class="process-section section-padding">
-            <div class="container">
-                <span class="section-label">PROCESS</span>
-                <h2 class="section-title">A Structured Pipeline for Premium Execution.</h2>
-                <div class="process-timeline" id="processTimeline">
-                    <svg class="timeline-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-                        <defs>
-                            <linearGradient id="timelineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#bd00ff" stop-opacity="0"></stop>
-                                <stop offset="10%" stop-color="#bd00ff" stop-opacity="0.85"></stop>
-                                <stop offset="50%" stop-color="#00f0ff" stop-opacity="0.85"></stop>
-                                <stop offset="90%" stop-color="#bd00ff" stop-opacity="0.85"></stop>
-                                <stop offset="100%" stop-color="#bd00ff" stop-opacity="0"></stop>
-                            </linearGradient>
-                        </defs>
-                        <path class="path-desktop" d="M 50 0 C 50 4, 22 8, 22 12.5 C 22 21, 78 29, 78 37.5 C 78 46, 22 54, 22 62.5 C 22 71, 78 79, 78 87.5 C 78 96, 50 96, 50 100" fill="none"></path>
-                        <path class="path-mobile" d="M 5 0 L 5 100" fill="none"></path>
-                    </svg>
-                    
-
-                    
-                    <div class="timeline-item left">
-                        <div class="timeline-node">01</div>
-                        <article class="process-card glass tilt interactive-el">
-                            <h3>Brief & Focus Hook</h3>
-                            <p>Deconstructing your brand targets and establishing the core audience retention hook for the first 3 seconds.</p>
-                        </article>
-                    </div>
-
-                    <div class="timeline-item right">
-                        <div class="timeline-node">02</div>
-                        <article class="process-card glass tilt interactive-el">
-                            <h3>Visual Blueprint</h3>
-                            <p>Mapping out pacing beats, custom color palettes, structural asset references, and translated dialogue scripts.</p>
-                        </article>
-                    </div>
-
-                    <div class="timeline-item left">
-                        <div class="timeline-node">03</div>
-                        <article class="process-card glass tilt interactive-el">
-                            <h3>High-Velocity Assembly</h3>
-                            <p>Integrating multi-cam footage, building immersive sound FX beds, applying color LUTs, and timing caption cuts.</p>
-                        </article>
-                    </div>
-
-                    <div class="timeline-item right">
-                        <div class="timeline-node">04</div>
-                        <article class="process-card glass tilt interactive-el">
-                            <h3>Export & Optimize</h3>
-                            <p>Rendering native high-bitrate outputs formatted and optimized for YouTube broadcast or social-first channels.</p>
-                        </article>
-                    </div>
+        <!-- =========================================================
+             CHAPTER 02 · BEFORE / AFTER COLOR COMPARISON (#experience-edit)
+        ========================================================== -->
+        <section class="paper-craft-section reveal" id="experience-edit" aria-label="Before / After comparison">
+            <div class="container section-num-host">
+                <span class="sculptural-bg-num section-bg-num" aria-hidden="true">02</span>
+                <div class="paper-chapter-head">
+                    <span class="paper-kicker">COLOR WORK</span>
+                    <h2 class="paper-display-title"><span class="display-line">BEFORE / AFTER</span></h2>
+                    <p class="paper-subline">FROM CAMERA LOG TO FINAL GRADE</p>
+                    <p class="paper-head-note">See how color shapes contrast, skin tone, and atmosphere. Drag the divider or choose another frame.</p>
                 </div>
-            </div>
-        </section>
 
-        <!-- Request Section -->
-        <section id="request" class="request-section section-padding">
-            <div class="container">
-                <span class="section-label">PROJECT REQUEST</span>
-                <h2 class="section-title">A quick way to start the right conversation.</h2>
-                
-                <div class="request-tool-wrapper glass tilt interactive-el" id="requestTool" data-tilt-max="4">
-                    <!-- Giant Clapper Hinge Top Bar -->
-                    <div class="request-clack-top" id="requestClackTop"></div>
-                    <!-- Giant Clapper Base Bar -->
-                    <div class="request-clack-bottom-bar" id="requestClackBottomBar"></div>
-                    <!-- Top Badge -->
-                    <div class="request-header-wrap">
-                        <button class="request-badge interactive-el" id="requestBadgeBtn">Make a request</button>
-                        <p class="request-intro-text">One click starts the flow. Pick a project lane, choose the exact request, adjust the prepared note if needed, then send it through Gmail or Outlook.</p>
+                <div class="craft-grade-stage">
+                    <div class="plate-reg" aria-hidden="true">
+                        <span class="reg-tick is-tl"></span>
+                        <span class="reg-tick is-tr"></span>
+                        <span class="reg-tick is-bl"></span>
+                        <span class="reg-tick is-br"></span>
                     </div>
 
-                    <!-- Form Content (Hidden initially, slides down on click) -->
-                    <div class="request-form-body" id="requestFormBody">
-                        <!-- Lane Selector -->
-                        <div class="request-row">
-                            <div class="lane-selector-group">
-                                <button class="request-lane-btn interactive-el" data-lane="editing">Video Editing</button>
-                                <button class="request-lane-btn interactive-el" data-lane="color">Color Grading</button>
-                                <button class="request-lane-btn interactive-el" data-lane="translation">Subtitling & Translation</button>
-                                <button class="request-lane-btn interactive-el" data-lane="longterm">Long-Term Project Request</button>
+                    <div class="grade-viewport" id="matchViewport" style="--split: 50%;">
+                        <div class="grade-transition-underlay" id="gradeTransitionUnderlay" aria-hidden="true">
+                            <img id="gradeUnderImgLeft" class="grade-img-neutral" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+                            <div class="grade-after-clip is-underlay">
+                                <img id="gradeUnderImgRight" class="grade-img-graded" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
                             </div>
                         </div>
-
-                        <!-- Sub Content Wrapper (Hidden initially) -->
-                        <div class="request-sub-content" id="requestSubContent" style="display: none; opacity: 0; transition: opacity 0.65s cubic-bezier(0.25, 1, 0.2, 1), max-height 0.65s cubic-bezier(0.25, 1, 0.2, 1); max-height: 0; overflow: hidden; margin-top: 25px;">
-                            <!-- Focus Selector -->
-                            <div class="request-row focus-row-container">
-                                <div class="request-focus-header" id="requestFocusHeader">CHOOSE A VIDEO FOCUS</div>
-                                <div class="focus-selector-group" id="focusSelectorGroup">
-                                    <!-- Populated dynamically via JS -->
-                                </div>
+                        <div class="grade-fg-stage" id="gradeFgStage">
+                            <img id="matchImgLeft" class="grade-img-neutral" src="assets/grade/p06-02-before.jpg?v=slog3" alt="Before frame from The Ballet Girls at 00:32" loading="lazy">
+                            <div class="grade-after-clip">
+                                <img id="matchImgRight" class="grade-img-graded" src="assets/grade/p06-02-after.jpg?v=slog3" alt="After finished grade frame from The Ballet Girls at 00:32" loading="lazy">
                             </div>
+                        </div>
+                        <div class="grade-hairline" id="matchHairline" aria-hidden="true">
+                            <span class="grade-handle">&harr;</span>
+                        </div>
+                        <span class="grade-tag grade-tag-left" id="matchTagLeft" aria-hidden="true">BEFORE</span>
+                        <span class="grade-tag grade-tag-right" id="matchTagRight" aria-hidden="true">AFTER</span>
+                        <input
+                            type="range"
+                            id="matchCutRange"
+                            class="grade-range-overlay"
+                            min="0"
+                            max="100"
+                            value="50"
+                            aria-label="Comparison slider between Before and After"
+                        >
+                    </div>
 
-                            <!-- Hidden select for focus syncing in JS -->
-                            <select id="requestTypeSelect" style="display: none;"></select>
+                    <div class="grade-plate-caption">
+                        <span class="grade-plate-title" id="gradePlateTitle">The Ballet Girls (00:32)</span>
+                        <span class="grade-plate-hint">Drag, tap, or use Left / Right arrow keys</span>
+                    </div>
 
-                            <!-- Footer Note -->
-                            <p class="request-footer-note" style="margin-top: 25px;">Choose a service above and click below to send me a project request email directly.</p>
+                    <div class="grade-selector-bar" id="gradeSelectorBar" aria-label="Finished master frame selector">
+                        <div class="grade-proj-tabs" id="gradeProjTabs" role="tablist" aria-label="Finished projects"></div>
+                        <div class="grade-thumb-strip" id="gradeThumbStrip" role="list" aria-label="Project timestamps"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                            <!-- Send Action Dropdown -->
-                            <div class="send-action-wrapper">
-                                <button class="btn btn-primary send-request-btn interactive-el" id="sendRequestBtn">
-                                    Send request
-                                </button>
-                                <div class="provider-dropdown glass" id="providerDropdown">
-                                    <button class="provider-opt interactive-el" data-provider="gmail">Open in Gmail</button>
-                                    <button class="provider-opt interactive-el" data-provider="outlook">Open in Outlook</button>
-                                    <button class="provider-opt interactive-el" data-provider="default">Default Mail App</button>
-                                    <div class="dropdown-divider"></div>
-                                    <button class="provider-opt interactive-el" data-provider="copy">Copy request text</button>
-                                </div>
-                                <div class="copy-success-message" id="copyMessage">Copied to clipboard!</div>
+        <!-- =========================================================
+             CHAPTER 03 · SELECTED WORK — ALIGNED FILM SPREADS
+        ========================================================== -->
+        <section class="selected-work-section reveal" id="selected-work" aria-label="Selected Works">
+            <div class="container">
+                <header class="sculptural-head">
+                    <span class="sculptural-bg-num" aria-hidden="true">03</span>
+                    <div class="sculptural-head-left">
+                        <p class="chapter-kicker-subtle">03 · Selected Work &middot; Featured Cuts</p>
+                        <h2 class="chapter-display-title"><span class="display-line">Selected Cuts Across</span> <span class="display-line-sub">Fiction, <em>Commerce &amp; Street.</em></span></h2>
+                    </div>
+                    <div class="sculptural-head-right">
+                        <p>Each film opens edge-locked at its native ratio&mdash;moving directly from the cut timeline into full screening inspection.</p>
+                        <a href="#portfolio" class="copper-underline-link">Explore Full Contact Sheet &darr;</a>
+                    </div>
+                </header>
+
+                <!-- Spread A: Edge-Matched Asymmetric Pair (16:9 Feature + Equal-Height 9:16 Vertical) -->
+                <div class="spread-asymmetric-pair">
+                    <figure class="spread-feature-wide">
+                        <button type="button" class="spread-media-trigger ratio-16-9" data-screen-id="6" aria-label="Watch The Ballet Girls Short Film">
+                            <img src="thumbnails/project6.jpg" alt="The Ballet Girls Short Film" loading="lazy">
+                            <span class="hover-play-cue">Screen Film</span>
+                        </button>
+                        <figcaption class="spread-caption">
+                            <div class="cap-title-group">
+                                <h3>The Ballet Girls</h3>
                             </div>
+                            <span class="cap-meta">Narrative Film &middot; Editor &amp; Colorist &middot; 16:9</span>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="spread-feature-tall">
+                        <button type="button" class="spread-media-trigger ratio-9-16" data-screen-id="33" aria-label="Watch TP Alexandria Eid Al-Adha">
+                            <img src="thumbnails/project33.jpg" alt="Teleperformance Alexandria Eid Al-Adha celebration" loading="lazy">
+                            <span class="hover-play-cue">Screen 9:16</span>
+                        </button>
+                        <figcaption class="spread-caption">
+                            <div class="cap-title-group">
+                                <h3>TP Alexandria Eid Al-Adha</h3>
+                            </div>
+                            <span class="cap-meta">Live Event &middot; Videographer &amp; Editor &middot; 9:16</span>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <!-- Spread B: Level 3-Up Narrative Film Strip -->
+                <div class="spread-triptych">
+                    <figure class="triptych-item">
+                        <span class="strip-cut-rule"><span>Cut A</span><em>16:9</em></span>
+                        <button type="button" class="spread-media-trigger ratio-16-9" data-screen-id="2" aria-label="Watch Lonely Mother Short Film">
+                            <img src="thumbnails/project2.jpg" alt="Lonely Mother Short Film" loading="lazy">
+                            <span class="hover-play-cue">Screen Film</span>
+                        </button>
+                        <figcaption class="spread-caption">
+                            <h3>Lonely Mother</h3>
+                            <span class="cap-meta">Editor &amp; Colorist &middot; EN&ndash;AR</span>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="triptych-item">
+                        <span class="strip-cut-rule"><span>Cut B</span><em>16:9</em></span>
+                        <button type="button" class="spread-media-trigger ratio-16-9" data-screen-id="3" aria-label="Watch Cancer Heroes Short Film">
+                            <img src="thumbnails/project3.jpg" alt="Cancer Heroes Short Film" loading="lazy">
+                            <span class="hover-play-cue">Screen Film</span>
+                        </button>
+                        <figcaption class="spread-caption">
+                            <h3>Cancer Heroes</h3>
+                            <span class="cap-meta">Editor &amp; Colorist &middot; 16:9</span>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="triptych-item">
+                        <span class="strip-cut-rule"><span>Cut C</span><em>16:9</em></span>
+                        <button type="button" class="spread-media-trigger ratio-16-9" data-screen-id="1" aria-label="Watch Strang Lila Short Film">
+                            <img src="thumbnails/project1.jpg" alt="Strang Lila Short Film" loading="lazy">
+                            <span class="hover-play-cue">Screen Film</span>
+                        </button>
+                        <figcaption class="spread-caption">
+                            <h3>Strang Lila</h3>
+                            <span class="cap-meta">Independent Drama &middot; 16:9</span>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+
+            <!-- Spread C: Balanced Dual-Reel Spotlight (#darkroom-diptych-band) -->
+            <div class="bronze-spotlight-band reveal" id="darkroom-diptych-band">
+                <div class="container">
+                    <div class="spotlight-weighted-grid">
+                        <figure class="spotlight-primary spotlight-feature">
+                            <span class="strip-cut-rule"><span>Commercial</span><em>16:9</em></span>
+                            <button type="button" class="spread-media-trigger ratio-16-9" data-screen-id="9" aria-label="Watch BS Perfumes Commercial">
+                                <img src="thumbnails/project9.jpg" alt="BS Perfumes Commercial luxury amber glass lighting" loading="lazy">
+                                <span class="hover-play-cue">Screen Commercial</span>
+                            </button>
+                            <figcaption class="spotlight-caption">
+                                <span class="chapter-kicker-subtle">Dubai Commercial</span>
+                                <h3>BS Perfumes</h3>
+                                <p>Precise sound-sync cuts paired with a warm amber glass finish for Dubai hospitality broadcast.</p>
+                            </figcaption>
+                        </figure>
+
+                        <figure class="spotlight-secondary spotlight-feature">
+                            <span class="strip-cut-rule"><span>Subtitling</span><em>16:9</em></span>
+                            <button type="button" class="spread-media-trigger ratio-16-9" data-screen-id="7" aria-label="Watch Nubian Short Film">
+                                <img src="thumbnails/project7.jpg" alt="Nubian Short Film golden river sunset portrait" loading="lazy">
+                                <span class="hover-play-cue">Screen Translation</span>
+                            </button>
+                            <figcaption class="spotlight-caption">
+                                <span class="chapter-kicker-subtle">Bilingual Subtitling</span>
+                                <h3>Nubian Short Film</h3>
+                                <p>Dialogue pacing and English&ndash;Arabic subtitle timing calibrated cleanly to spoken breath.</p>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             CHAPTER 04 · ALIGNED NATIVE 9:16 SCREENING WALL (#vertical-stage)
+        ========================================================== -->
+        <section class="vertical-promenade reveal" id="vertical-stage" aria-label="Vertical 9:16 reels">
+            <div class="container section-num-host">
+                <span class="sculptural-bg-num section-bg-num" aria-hidden="true">04</span>
+                <header class="vertical-prom-head">
+                    <p class="chapter-kicker-subtle">04 · Native Vertical &middot; 9:16 Aspect</p>
+                    <h2 class="chapter-display-title"><span class="display-line">Shot &amp; Timed</span> <span class="display-line-sub">for the <em>Upright Frame.</em></span></h2>
+                </header>
+
+                <div class="vertical-reel-controls" role="group" aria-label="Browse vertical reels">
+                    <button type="button" class="vertical-reel-arrow" id="verticalReelPrev" aria-label="Previous vertical reel" aria-controls="verticalPosterDeck">&larr;</button>
+                    <button type="button" class="vertical-reel-arrow" id="verticalReelNext" aria-label="Next vertical reel" aria-controls="verticalPosterDeck">&rarr;</button>
+                </div>
+
+                <div class="vertical-poster-deck" id="verticalPosterDeck" role="region" aria-label="Vertical reel projects" tabindex="0">
+                    <button type="button" class="poster-plate" data-screen-id="33" aria-label="Watch TP Alexandria Eid Al-Adha">
+                        <span class="poster-img-wrap">
+                            <img src="thumbnails/project33.jpg" alt="TP Alexandria Eid Al-Adha 9:16 reel" loading="lazy">
+                        </span>
+                        <span class="poster-meta">
+                            <span class="poster-idx">Event &middot; 9:16</span>
+                            <strong>TP Alexandria Eid Al-Adha</strong>
+                            <small>Videographer, Editor &amp; Colorist</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="poster-plate" data-screen-id="25" aria-label="Watch Mohammed Shami Clip">
+                        <span class="poster-img-wrap">
+                            <img src="thumbnails/project25.jpg" alt="Mohammed Shami subtitled vertical reel" loading="lazy">
+                        </span>
+                        <span class="poster-meta">
+                            <span class="poster-idx">EN Subtitling &middot; 9:16</span>
+                            <strong>Mohammed Shami &mdash; Influencer Content</strong>
+                            <small>Subtitler &amp; Bilingual Translator</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="poster-plate" data-screen-id="29" aria-label="Watch TP Eid Al-Fitr Campaign">
+                        <span class="poster-img-wrap">
+                            <img src="thumbnails/project29.jpg" alt="TP Eid Al-Fitr AI animation vertical campaign" loading="lazy">
+                        </span>
+                        <span class="poster-meta">
+                            <span class="poster-idx">AI Spot &middot; 9:16</span>
+                            <strong>TP Eid Al-Fitr Campaign</strong>
+                            <small>Editor, AI Motion &amp; Sound</small>
+                        </span>
+                    </button>
+
+                    <button type="button" class="poster-plate" data-screen-id="34" aria-label="Watch TP World Cup Coverage">
+                        <span class="poster-img-wrap">
+                            <img src="thumbnails/project34.jpg" alt="TP World Cup Coverage high-energy sports edit" loading="lazy">
+                        </span>
+                        <span class="poster-meta">
+                            <span class="poster-idx">Live Sport &middot; 9:16</span>
+                            <strong>TP World Cup Coverage</strong>
+                            <small>Videographer, Editor &amp; Colorist</small>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             CHAPTER 05 · EDITORIAL CONTACT SHEET (#portfolio)
+        ========================================================== -->
+        <section class="archive-catalog-section reveal" id="portfolio" aria-label="Project Contact Sheet">
+            <div class="container section-num-host">
+                <span class="sculptural-bg-num section-bg-num" aria-hidden="true">05</span>
+                <div class="catalog-top-bar">
+                    <div class="catalog-title-col">
+                        <p class="chapter-kicker-subtle">05 · Contact Sheet &middot; Selected &amp; Complete Works</p>
+                        <h2 class="chapter-display-title"><span class="display-line">Film</span> <em>Contact Sheet</em></h2>
+                    </div>
+
+                    <div class="catalog-controls-col">
+                        <label class="sr-only" for="archiveSearchInput">Search films</label>
+                        <input
+                            type="search"
+                            id="archiveSearchInput"
+                            class="catalog-search"
+                            placeholder="Search title, role, tool, client..."
+                            autocomplete="off"
+                        >
+                        <div class="catalog-ratio-group" role="group" aria-label="Filter by aspect ratio">
+                            <button type="button" class="aspect-btn active" data-aspect="all" aria-pressed="true">All</button>
+                            <button type="button" class="aspect-btn" data-aspect="landscape" aria-pressed="false">16:9</button>
+                            <button type="button" class="aspect-btn" data-aspect="portrait" aria-pressed="false">9:16</button>
                         </div>
                     </div>
                 </div>
+
+                <div class="catalog-filter-ribbon" id="archiveFilterTabs" role="tablist" aria-label="Discipline filters">
+                    <button type="button" class="idx-filter active" data-filter="all" role="tab" aria-selected="true">All</button>
+                    <button type="button" class="idx-filter" data-filter="films" role="tab" aria-selected="false">Films</button>
+                    <button type="button" class="idx-filter" data-filter="commercial" role="tab" aria-selected="false">Commercial</button>
+                    <button type="button" class="idx-filter" data-filter="events" role="tab" aria-selected="false">Events</button>
+                    <button type="button" class="idx-filter" data-filter="social" role="tab" aria-selected="false">Social &amp; 9:16</button>
+                    <button type="button" class="idx-filter" data-filter="color" role="tab" aria-selected="false">Color Grading</button>
+                    <button type="button" class="idx-filter" data-filter="translation" role="tab" aria-selected="false">Translation</button>
+                    <button type="button" class="reset-filters-btn" id="resetFiltersBtn" hidden>Reset filters</button>
+                </div>
+
+                <div id="portfolio-grid">
+                    <div class="vault-contact-grid" id="portfolio-track">
+                        <!-- Hydrated with compact contact-sheet frames by app.js -->
+                    </div>
+                </div>
+
+                <div class="contact-more-bar" id="archiveMoreWrap" hidden>
+                    <button type="button" class="hairline-ghost-btn contact-more-btn" id="archiveShowMoreBtn">Show More</button>
+                </div>
+
+                <div class="vault-empty" id="archiveEmptyState" hidden>
+                    <p>No films match that combination of filters.</p>
+                    <button type="button" class="reset-filters-btn" id="emptyResetBtn">Show All Works</button>
+                </div>
+
+                <noscript>
+                    <div class="noscript-archive-fallback">
+                        <p><strong>Static Archive Highlights:</strong> Scripts are paused, so quick links to core Google Drive screenings are shown below:</p>
+                        <ul>
+                            <li><a href="https://drive.google.com/file/d/1f_V0u-kY6K8u5T8vQ7bZ7K5vQ8qQ7a7Y/preview">The Ballet Girls Short Film</a></li>
+                            <li><a href="mailto:em99ve@gmail.com">Request Full Archive List via Email</a></li>
+                        </ul>
+                    </div>
+                </noscript>
             </div>
         </section>
 
-        <!-- Contact Section -->
-        <section id="contact" class="contact-section section-padding">
-            <div class="container">
-                <div class="contact-card glass tilt interactive-el" data-tilt-max="4">
-                    <span class="section-label">DIRECT COMMUNICATION</span>
-                    <h2>Let's talk <span class="gradient-text">details</span>.</h2>
-                    <p>I am available through the following contact channels for video editing, color grading, branded content, and professional translation/subtitling projects.</p>
-                    
-                    <div class="contact-links">
-                        <a href="mailto:em99ve@gmail.com" class="contact-link interactive-el" id="emailContact">
-                            <div class="contact-name">Email</div>
-                            <div class="contact-value">em99ve@gmail.com</div>
-                        </a>
-                        <a href="http://www.linkedin.com/in/islamAli099" target="_blank" rel="noopener" class="contact-link interactive-el" id="linkedinContact">
-                            <div class="contact-name">LinkedIn</div>
-                            <div class="contact-value">Islam's Profile</div>
-                        </a>
-                        <a href="https://wa.me/201069298477" target="_blank" rel="noopener" class="contact-link interactive-el" id="whatsappContact">
-                            <div class="contact-name">WhatsApp</div>
-                            <div class="contact-value">+20 1069298477</div>
-                        </a>
-                        <a href="https://www.instagram.com/islam.m.aly/" target="_blank" rel="noopener" class="contact-link interactive-el" id="instagramContact">
-                            <div class="contact-name">Instagram</div>
-                            <div class="contact-value">islam.m.aly</div>
-                        </a>
+        <!-- =========================================================
+             CHAPTER 06 · ARCHIVAL TRAVERTINE HUMAN BIOGRAPHY (#about)
+        ========================================================== -->
+        <section class="paper-bio-section reveal" id="about" aria-label="Biography of Islam Ali">
+            <div class="container section-num-host">
+                <span class="sculptural-bg-num section-bg-num" aria-hidden="true">06</span>
+                <div class="paper-bio-grid">
+                    <div class="bio-portrait-col">
+                        <figure class="bio-portrait-figure">
+                            <div class="plate-reg" aria-hidden="true">
+                                <span class="reg-tick is-tl"></span>
+                                <span class="reg-tick is-tr"></span>
+                                <span class="reg-tick is-bl"></span>
+                                <span class="reg-tick is-br"></span>
+                            </div>
+                            <img src="hero-portrait.png" alt="Islam Ali portrait" loading="lazy">
+                            <figcaption>Islam Ali &middot; Cairo, Egypt</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="bio-editorial-col">
+                        <span class="paper-kicker">06 · Biography &middot; Post-Production</span>
+                        <h2 class="paper-bio-quote">&ldquo;Twenty frames too long breaks the room. A cut earns its place only when <em>pacing serves emotional honesty.</em>&rdquo;</h2>
+
+                        <p class="paper-bio-copy">
+                            I work across quiet independent narratives (<em>The Ballet Girls</em>, <em>Lonely Mother</em>), commercial hospitality spots in Dubai (<em>BS Perfumes</em>, <em>BS Hospitality</em>), high-velocity live events across Cairo and Alexandria for Teleperformance Egypt, and English&ndash;Arabic subtitle timing across bilingual productions.
+                        </p>
+
+                        <dl class="paper-discipline-table">
+                            <div>
+                                <dt>01 &middot; Cutting Room</dt>
+                                <dd>Adobe Premiere Pro narrative assembly, live event pacing &amp; teaser restraint.</dd>
+                            </div>
+                            <div>
+                                <dt>02 &middot; Color &amp; Sound</dt>
+                                <dd>Controlled drama contrast, warm gold commercial grading &amp; calibrated audio mix.</dd>
+                            </div>
+                            <div>
+                                <dt>03 &middot; EN &harr; AR Subtitling</dt>
+                                <dd>Subtitle Edit translation &amp; frame-accurate rhythm alignment across bilingual productions.</dd>
+                            </div>
+                        </dl>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- =========================================================
+             CHAPTER 07 · FINAL CLOSING SLATE & BRIEF (#contact)
+        ========================================================== -->
+        <section class="final-curtain-section reveal" id="contact" aria-label="Contact Islam Ali">
+            <div class="container">
+                <div class="curtain-inner section-num-host">
+                    <span class="sculptural-bg-num section-bg-num" aria-hidden="true">07</span>
+                    <div class="aperture-reg is-contact" aria-hidden="true">
+                        <span class="reg-tick is-tl"></span>
+                        <span class="reg-tick is-tr"></span>
+                        <span class="reg-tick is-bl"></span>
+                        <span class="reg-tick is-br"></span>
+                    </div>
+                    <span class="chapter-kicker-subtle">07 · Final Slate &middot; Available Worldwide</span>
+                    <h2 class="curtain-headline"><span class="display-line">Let&rsquo;s Make</span> <em>The Next Cut.</em></h2>
+                    <p class="curtain-sub">Based in Cairo for remote global editing, color finishing &amp; bilingual localization.</p>
+
+                    <div class="final-cta-row">
+                        <a href="mailto:em99ve@gmail.com" class="copper-reel-btn">em99ve@gmail.com &rarr;</a>
+                        <a href="https://wa.me/201069298477" target="_blank" rel="noopener noreferrer" class="hairline-link-btn">WhatsApp (+20 1069298477)</a>
+                        <button type="button" class="hairline-ghost-btn" id="toggleBriefDrawerBtn" aria-expanded="false" aria-controls="briefDrawer">Compose Project Brief</button>
+                    </div>
+
+                    <div class="brief-drawer" id="briefDrawer" hidden>
+                        <div class="brief-drawer-grid">
+                            <div class="brief-step-col">
+                                <span class="step-label">1. Select Scope</span>
+                                <div class="lane-selector-group">
+                                    <button type="button" class="request-lane-btn active" data-lane="editing">Video Editing</button>
+                                    <button type="button" class="request-lane-btn" data-lane="color">Color Grading</button>
+                                    <button type="button" class="request-lane-btn" data-lane="translation">Translation &amp; Subs</button>
+                                    <button type="button" class="request-lane-btn" data-lane="longterm">Retainer</button>
+                                </div>
+
+                                <span class="step-label" id="requestFocusHeader">2. Choose Editing Format</span>
+                                <div class="focus-selector-group" id="focusSelectorGroup"></div>
+                                <select id="requestTypeSelect" class="sr-only" aria-hidden="true" tabindex="-1"></select>
+                            </div>
+
+                            <div class="brief-preview-col">
+                                <span class="step-label">3. Prepared Brief</span>
+                                <pre class="brief-preview-text" id="briefPreviewText"></pre>
+                                <div class="brief-send-actions">
+                                    <button type="button" class="provider-opt copper-reel-btn is-sm" data-provider="gmail">Gmail</button>
+                                    <button type="button" class="provider-opt hairline-ghost-btn is-sm" data-provider="outlook">Outlook</button>
+                                    <button type="button" class="provider-opt hairline-ghost-btn is-sm" data-provider="default">Mail App</button>
+                                    <button type="button" class="provider-opt hairline-ghost-btn is-sm" data-provider="copy">Copy Brief</button>
+                                    <span class="copy-success-message" id="copyMessage" role="status" aria-live="polite"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="credits-footer">
+                        <div class="credit-links">
+                            <a href="http://www.linkedin.com/in/islamAli099" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a>
+                            <a href="https://www.instagram.com/islam.m.aly/" target="_blank" rel="noopener noreferrer">Instagram &nearr;</a>
+                            <a href="https://wa.me/201069298477" target="_blank" rel="noopener noreferrer" id="whatsappContact">WhatsApp &nearr;</a>
+                            <a href="mailto:em99ve@gmail.com" id="emailContact">em99ve@gmail.com</a>
+                        </div>
+                        <p class="footer-credit-stamp">Islam Ali &middot; Cairo, Egypt &middot; &copy; <span id="copyrightYear">2026</span></p>
+                    </footer>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container footer-content">
-            <div class="footer-left">
-                <span>&copy; <span id="copyrightYear">2026</span> Islam Ali. All rights reserved.</span>
-            </div>
-            <div class="footer-right">
-                <span>Video Editing · Color Grading · Translation</span>
-                <span> Cairo, Egypt</span>
+    <!-- =========================================================
+         SHARED-ELEMENT SCREENING MODAL (#projectModal + Portal)
+    ========================================================== -->
+    <div id="frameToFilmPortal" class="ftf-portal" hidden aria-hidden="true">
+        <div class="ftf-frame" id="ftfFrame">
+            <img id="ftfImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" decoding="async">
+            <div class="ftf-copper-seam" id="ftfCopperSeam"></div>
+            <div class="ftf-hud" id="ftfHud">
+                <span class="ftf-kicker" id="ftfKicker"></span>
+                <strong class="ftf-title" id="ftfTitle"></strong>
+                <span class="ftf-credit" id="ftfCredit"></span>
             </div>
         </div>
-    </footer>
+    </div>
 
-    <!-- Details Modal (Popups for case study views) -->
     <div class="modal" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="modal-backdrop interactive-el"></div>
+        <div class="modal-backdrop"></div>
         <div class="modal-wrapper">
             <div class="modal-card">
-                <!-- Interactive Clapperboard Close Button -->
-                <button class="close-modal modal-clapperboard interactive-el" id="modalClapperboard" aria-label="Close Project details">
-                    <div class="clapper-body">
-                        <div class="clack-top"></div>
-                        <div class="clack-bottom"></div>
-                    </div>
-                </button>
-                
-                <div class="modal-grid">
-                    <div class="modal-media-side">
-                        <div class="media-container" id="modalMediaContainer">
-                            <!-- Populated by JS: Video player, iFrame, or Image -->
-                        </div>
-                        <div class="media-external-link">
-                            <a id="modalExternalLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary glass interactive-el">Open in full screen &rarr;</a>
-                        </div>
-                    </div>
-                    <div class="modal-info-side">
+                <div class="modal-top-bar">
+                    <button type="button" class="modal-back-btn" id="modalBackBtn" aria-label="Return to index">&larr; Close<span class="hide-xs"> Cut</span></button>
+                    <div class="modal-top-meta">
                         <span class="modal-category" id="modalCategory">Category</span>
-                        <h2 class="modal-title" id="modalTitle">Project Title</h2>
-                        <p class="modal-desc" id="modalDesc">Detailed description of the project, goals, and results.</p>
-                        
-                        <div class="info-grid">
-                            <div class="info-item">
-                                <strong>Role</strong>
-                                <span id="modalRole">Video Editor</span>
-                            </div>
-                            <div class="info-item">
-                                <strong>Tools Used</strong>
-                                <span id="modalTools">Premiere Pro, After Effects</span>
-                            </div>
-                        </div>
+                    </div>
+                    <button type="button" class="close-modal modal-clapperboard" id="modalClapperboard" aria-label="Close modal">
+                        <svg class="close-modal-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                            <line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/>
+                            <line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/>
+                        </svg>
+                    </button>
+                </div>
 
-                        <!-- Original Post Link Button -->
-                        <div class="modal-action-wrapper" id="modalActionWrapper" style="display: none; justify-content: center; margin-top: 25px; width: 100%;">
-                            <a id="modalOriginalPostLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary glass interactive-el" style="display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
-                                View original post &rarr;
-                            </a>
+                <div class="modal-media-side">
+                    <div class="screening-stage-box" id="screeningStageBox">
+                        <img class="screening-poster-img" id="modalPosterImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+                        <div class="media-container" id="modalMediaContainer"></div>
+                        <div class="screening-splice-overlay" id="screeningSpliceOverlay" aria-hidden="true">
+                            <div class="screening-splice-seam"></div>
+                        </div>
+                    </div>
+
+                    <div class="media-external-link">
+                        <a href="#" id="modalExternalLink" target="_blank" rel="noopener noreferrer">Open Video in New Tab &nearr;</a>
+                    </div>
+                </div>
+
+                <div class="cinema-action-strip">
+                    <div class="cinema-strip-left">
+                        <h3 class="modal-title" id="modalTitle">Project Title</h3>
+                        <p class="cinema-compact-credits">
+                            <span id="modalRole">Role</span>
+                            <span class="dot-sep" aria-hidden="true">&middot;</span>
+                            <span id="modalTools">Tools</span>
+                            <span class="dot-sep" aria-hidden="true">&middot;</span>
+                            <span id="modalAspect">16:9</span>
+                        </p>
+                    </div>
+
+                    <div class="cinema-strip-actions">
+                        <button type="button" class="story-toggle-btn" id="toggleStoryDrawerBtn" aria-expanded="false" aria-controls="modalStoryDrawer">Notes &amp; Related</button>
+                        <a href="#" class="modal-fallback-link" id="modalFallbackDriveLink" target="_blank" rel="noopener noreferrer">Open on Drive &nearr;</a>
+                        <div id="modalActionWrap" hidden>
+                            <a href="#" class="modal-fallback-link" id="modalOriginalPostLink" target="_blank" rel="noopener noreferrer">Original Post &nearr;</a>
+                        </div>
+                        <button type="button" class="modal-contact-nudge" id="modalContactNudge">Discuss Similar Cut &rarr;</button>
+                        <div class="modal-nav-arrows">
+                            <button type="button" class="modal-step-btn" id="modalPrevBtn" aria-label="Previous work">&larr; Prev</button>
+                            <button type="button" class="modal-step-btn" id="modalNextBtn" aria-label="Next work">Next &rarr;</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Related Videos & Bottom Navigation Section -->
-                <div class="modal-related-section">
-                    <div class="modal-related-header">
-                        <div class="related-title-wrap">
-                            <span class="related-title">RELATED PROJECTS</span>
-                            <span class="related-hint">Explore similar works in this category</span>
-                        </div>
-                        <div class="modal-arrow-nav">
-                            <button id="modalPrevBtn" class="modal-circle-arrow interactive-el" aria-label="Previous Video">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                            </button>
-                            <button id="modalNextBtn" class="modal-circle-arrow interactive-el" aria-label="Next Video">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="modal-related-track" id="modalRelatedTrack">
-                        <!-- Populated dynamically by JS -->
+                <div class="modal-story-drawer" id="modalStoryDrawer" hidden>
+                    <p class="modal-desc" id="modalDescription"></p>
+                    <div class="modal-related-block">
+                        <p class="related-heading">Related Works</p>
+                        <div class="modal-related-track" id="modalRelatedTrack"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Script File -->
-    <script src="drive-player.js?v=4"></script>
-    <script src="app.js?v=drive-phone-4"></script>
+    <!-- =========================================================
+         MASTER SHOWREEL SCREENING MODAL (#showreelModal)
+    ========================================================== -->
+    <div class="modal showreel-modal" id="showreelModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="showreelModalTitle">
+        <div class="modal-backdrop" id="showreelBackdrop"></div>
+        <div class="modal-wrapper showreel-wrapper">
+            <div class="modal-card showreel-card">
+                <div class="modal-top-bar">
+                    <button type="button" class="modal-back-btn" id="showreelCloseBackBtn" aria-label="Close showreel">&larr; Exit<span class="hide-xs"> Screening</span></button>
+                    <div class="modal-top-meta">
+                        <span class="modal-category" id="showreelModalTitle">SHOWREEL</span>
+                        <span class="modal-counter-pill" id="reelTimecode">00:00.0 / 00:26.4</span>
+                    </div>
+                    <button type="button" class="close-modal modal-clapperboard" id="showreelCloseBtn" aria-label="Close showreel modal">
+                        <svg class="close-modal-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                            <line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/>
+                            <line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="showreel-stage-wrap">
+                    <video
+                        id="masterShowreelVideo"
+                        class="master-showreel-video"
+                        data-src="assets/showreel/islam-ali-showreel-2026.mp4?v=v10-poster2"
+                        poster="assets/showreel/islam-ali-showreel-poster.jpg?v=v10-poster2"
+                        playsinline
+                        preload="none"
+                        controlslist="nodownload"
+                    ></video>
+
+                    <div class="showreel-end-bar" id="showreelEndBar" hidden>
+                        <button type="button" class="copper-reel-btn is-sm" id="reelRestartBtn">&#8634; Watch Again</button>
+                        <button type="button" class="hairline-link-btn is-sm" id="reelEndFilmsBtn">Selected Works &darr;</button>
+                        <button type="button" class="hairline-ghost-btn is-sm" id="reelEndStartBtn">Start a Project &rarr;</button>
+                    </div>
+                </div>
+
+                <div class="showreel-transport">
+                    <button type="button" class="copper-reel-btn is-sm" id="reelPlayPauseBtn"><span id="reelPlayPauseLabel">Pause</span></button>
+                    <input type="range" id="reelScrubRange" class="showreel-scrub-range" min="0" max="1000" value="0" aria-label="Showreel playback timeline">
+                    <button type="button" class="hairline-ghost-btn is-sm" id="reelExploreBtn">Selected Work &darr;</button>
+                    <button type="button" class="hairline-ghost-btn is-sm" id="reelCreditsToggleBtn" aria-expanded="false" aria-controls="showreelCreditsDrawer">Credits</button>
+                </div>
+
+                <div class="showreel-modal-chapters">
+                    <button type="button" class="reel-act-chip is-current" data-seek="0"><span>00:00</span> Act I &middot; Story Cut</button>
+                    <button type="button" class="reel-act-chip" data-seek="10.8"><span>00:10</span> Act II &middot; Brand Film</button>
+                    <button type="button" class="reel-act-chip" data-seek="16.2"><span>00:16</span> Act III &middot; Vertical Cut</button>
+                    <button type="button" class="reel-act-chip" data-seek="23.6"><span>00:23</span> End Slate</button>
+                </div>
+
+                <div class="showreel-credits-drawer" id="showreelCreditsDrawer" hidden>
+                    <div class="showreel-credits-grid" id="showreelCreditsGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="drive-player.js?v=5"></script>
+    <script src="app.js?v=v2-brand"></script>
 </body>
 </html>
-
-
-
